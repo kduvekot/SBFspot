@@ -1,0 +1,15 @@
+# Lintian overrides for the sbfspot source package. Every entry needs a reason.
+
+# Upstream ships no manual pages. sbfspot(1) and sbfspot-run(8) are written by
+# the packager, so their troff sources are kept in debian/ on purpose.
+sbfspot source: maintainer-manual-page
+
+# Versions are pinned to upstream tags by hand (see debian/README.Debian).
+# No uscan watch file is provided.
+sbfspot source: debian-watch-file-is-missing
+
+# Long lines are verbatim upstream text: the CC BY-NC-SA 3.0 licence text in
+# debian/copyright, and upstream license.md and README.md.
+sbfspot source: very-long-line-length-in-source-file [debian/copyright*]
+sbfspot source: very-long-line-length-in-source-file [license.md*]
+sbfspot source: very-long-line-length-in-source-file [README.md*]
