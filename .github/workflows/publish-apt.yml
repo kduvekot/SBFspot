@@ -1,0 +1,82 @@
+# Builds the apt repository tree (reprepro) from the verified artifacts of a
+# build-deb run. Dry run only for now: the tree is built UNSIGNED in a temporary
+# directory and uploaded as an artifact. A real publish (signing, gh-pages push
+# with the deploy key, release assets) is not enabled yet; it needs the secrets,
+# the deploy key and Pages set up by Kees (see docs/apt-publish-plan.md).
+name: publish-apt
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'build-deb run id whose verified artifacts to use'
+        required: true
+        type: string
+      dry_run:
+        description: 'build the tree unsigned and upload it (no publish)'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publish:
+    name: apt tree (${{ inputs.dry_run && 'dry run' || 'publish' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out this branch (for the scripts)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse a real publish until it is enabled
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "::error::real publish is not enabled yet (needs signing secrets, deploy key and Pages)" >&2
+          exit 1
+
+      - name: Check that the source run is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '"source run: \(.head_sha[0:7]) \(.conclusion // .status)"'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name|test("^(build|verify) \\((amd64|arm64|armhf)\\)$")) | [.name, (.conclusion // "-")] | @tsv' \
+            > jobs.tsv
+          cat jobs.tsv
+          for want in "build (amd64)" "build (arm64)" "build (armhf)" "verify (amd64)" "verify (arm64)" "verify (armhf)"; do
+            grep -qxF "$(printf '%s\tsuccess' "$want")" jobs.tsv \
+              || { echo "::error::$want is not success in run $RUN_ID" >&2; exit 1; }
+          done
+          echo "all six build and verify jobs are success"
+
+      - name: Download the verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          for a in amd64 arm64 armhf; do
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n "sbfspot-$a" -D "artifacts/$a"
+          done
+          ls -R artifacts
+
+      - name: Install reprepro
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends reprepro
+
+      - name: Build the apt tree (checksums, packages, unsigned)
+        run: sh .github/scripts/publish-apt.sh artifacts "$RUNNER_TEMP/apt-tree"
+
+      - name: Upload the dry-run tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apt-tree-dry-run-${{ inputs.run_id }}
+          path: ${{ runner.temp }}/apt-tree
+          if-no-files-found: error
+          retention-days: 14
