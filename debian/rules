@@ -7,7 +7,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 include /usr/share/dpkg/buildflags.mk
 
 UPSTREAM_BIN := SBFspot/sqlite/bin/SBFspot
-LIBDIR       := debian/sbfspot/usr/lib/sbfspot
+LIBDIR       := debian/sbfspot/usr/libexec/sbfspot
 
 %:
 	dh $@
@@ -26,7 +26,7 @@ override_dh_auto_install:
 	# Upstream finds TagList*.txt and date_time_zonespec.csv next to the
 	# real executable (realpath of argv[0]), so they live in $(LIBDIR).
 	install -m 0644 SBFspot/TagList*.txt SBFspot/date_time_zonespec.csv $(LIBDIR)/
-	ln -s ../lib/sbfspot/SBFspot debian/sbfspot/usr/bin/SBFspot
+	ln -s ../libexec/sbfspot/SBFspot debian/sbfspot/usr/bin/SBFspot
 	install -m 0755 debian/sbfspot-run debian/sbfspot/usr/bin/sbfspot-run
 	install -d debian/sbfspot/etc/sbfspot/inverters.d
 	install -m 0644 debian/conf/sbfspot.conf debian/sbfspot/etc/sbfspot/sbfspot.conf

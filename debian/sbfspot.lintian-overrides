@@ -1,0 +1,10 @@
+# Lintian overrides for sbfspot. Every entry needs a reason.
+
+# Not an ITP and not destined for Debian main: the package is published from
+# the maintainer's own apt repository, so there is no Debian bug to close.
+sbfspot: initial-upload-closes-no-bugs
+
+# TagList*.txt are language tables read by the binary at run time. Upstream
+# looks them up next to the real executable (realpath of argv[0]), so they
+# stay in /usr/libexec/sbfspot. They are data, not documentation.
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/libexec/sbfspot/TagList*

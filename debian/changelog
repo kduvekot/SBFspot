@@ -4,7 +4,7 @@ sbfspot (3.9.12-1) trixie; urgency=medium
     upstream tag V3.9.12 (commit 2d9d3b191edc23b08b1ac4545961132d79b53c69).
   * Dynamic linking against libbluetooth, Boost and libsqlite3 (upstream's
     own binaries link Bluetooth and Boost statically).
-  * Layout: binary and its data files in /usr/lib/sbfspot, /usr/bin/SBFspot
+  * Layout: binary and its data files in /usr/libexec/sbfspot, /usr/bin/SBFspot
     symlink, per-inverter configs in /etc/sbfspot/inverters.d, data in
     /var/lib/sbfspot, runner sbfspot-run with systemd timers.
   * Not an official Debian package.
