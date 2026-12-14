@@ -68,6 +68,17 @@ boot may use a wrong time.
 Configuration files contain inverter passwords: keep them mode 0640, group
 sbfspot. Never store them world-readable.
 
+Removing the package
+--------------------
+  apt-get purge sbfspot   removes the files the package installs, including
+                          the conffiles /etc/sbfspot/sbfspot.conf and
+                          inverter.cfg.example. Files you created are not
+                          removed: your *.cfg files in /etc/sbfspot/inverters.d/
+                          and your data in /var/lib/sbfspot (the directory
+                          stays while it is not empty).
+  The system user sbfspot (created from sysusers) is not removed by dpkg. To
+  remove it: deluser --system sbfspot (adduser package).
+
 Packaging decisions
 -------------------
   * The package builds only the SBFspot/ subdirectory of the upstream tree;
