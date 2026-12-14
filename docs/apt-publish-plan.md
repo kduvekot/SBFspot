@@ -8,7 +8,12 @@ Status: PLAN ONLY. Nothing here is implemented or pushed. Each step needs Kees's
 - **Suite and codename:** `trixie` for both Codename and Suite. Not `stable`, because `stable` moves to the next Debian release and users must keep getting trixie packages. A bookworm suite will get its own codename later (issue #2).
 - **Architectures:** `amd64 arm64 armhf source`. Component `main`.
 - **Trigger:** a release tag (for example `debian/3.9.12-1`) only publishes with Kees's explicit go for that release. Until then, `workflow_dispatch` only.
-- **Pages source:** a `gh-pages` orphan branch, containing only the repository. Kees approves its creation himself. Kees then sets Settings > Pages > Source to "Deploy from a branch", `gh-pages`, `/ (root)`.
+- **Pages source:** a `gh-pages` orphan branch, containing only the repository. Kees approves its creation himself. Kees then sets Settings > Pages > Source to "Deploy from a branch", `gh-pages`, `/ (root)`. The source stays "Deploy from a branch".
+- **Branch protection (planned, Kees's ruleset):**
+  - `gh-pages`: restrict updates, restrict deletions, block force pushes. The only bypass is "Deploy keys". No user or app bypass.
+  - `master`: no deletions, no force pushes, a pull request required, no bypass.
+  - After the `gh-pages` ruleset is active, nobody pushes to `gh-pages` directly, including the maintainer's sessions. All `gh-pages` changes go through the publish workflow. `master` changes go through a pull request only.
+- **Push credential:** a deploy key, not `GITHUB_TOKEN`. Pushes made with `GITHUB_TOKEN` do not trigger a Pages build (GitHub Pages docs). The deploy key's private half is the secret `GH_PAGES_DEPLOY_KEY`; its public half is added to the repository by Kees, with write access.
 
 ## Steps of the publish workflow (draft)
 
@@ -22,6 +27,16 @@ Status: PLAN ONLY. Nothing here is implemented or pushed. Each step needs Kees's
 8. Publish the public key as `sbfspot-archive-keyring.asc` in `gh-pages`. Its fingerprint is written into the README on `gh-pages`.
 9. Commit and push `gh-pages`.
 10. Attach the three `.deb`s to the GitHub release for the tag (download counts).
+
+## Pushing gh-pages over SSH
+
+- The workflow writes the deploy key to a file with mode 0600 and sets `GIT_SSH_COMMAND` to use only that key.
+- `known_hosts` is not taken blindly from `ssh-keyscan`. The job scans github.com, computes each host key's SHA256 fingerprint, and fails unless it matches GitHub's documented fingerprints:
+  - ED25519: `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`
+  - ECDSA: `SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM`
+  - RSA: `SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s`
+  (from https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints, read on 2026-12-14. The keys themselves were not compared in this session, because no SSH client is installed here.)
+- The job removes the deploy key file when it ends.
 
 ## Signing key
 
@@ -52,7 +67,7 @@ Then `sudo apt-get update && sudo apt-get install sbfspot`. The pin is optional 
 
 ## Open questions for Kees
 
-1. Create the `gh-pages` branch: approval in this session (not via another session's message).
+1. Done: `gh-pages` created (4051582) with your approval in this session.
 2. Who owns the signing key, and where it is generated.
 3. Whether a tag triggers a release by default, or only with a per-release go.
 4. The Pages URL: `https://kduvekot.github.io/sbfspot-debian` is an assumption, to be confirmed when Pages is enabled.
