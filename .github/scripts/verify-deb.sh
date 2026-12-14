@@ -49,6 +49,11 @@ check "ldd: libsqlite3 and libbluetooth resolved" \
 # --- ELF class, machine and interpreter (per architecture) ----------------
 readelf -h "$BIN" > "$TMP/elf-h.txt"
 readelf -l "$BIN" > "$TMP/elf-l.txt"
+# Evidence in the log for every run: the ELF header and attribute tags.
+echo "--- readelf -h (class, machine):"
+grep -E 'Class:|Machine:' "$TMP/elf-h.txt"
+echo "--- readelf -A (ABI attributes):"
+readelf -A "$BIN" | grep -E 'Tag_CPU|Tag_FP|Tag_ABI' || echo "(no ARM attributes: not an ARM binary)"
 case $ARCH in
     amd64)
         want_class='ELF64'
