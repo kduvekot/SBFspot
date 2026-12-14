@@ -100,8 +100,12 @@ UNITS="/usr/lib/systemd/system/sbfspot-spot.service \
 /usr/lib/systemd/system/sbfspot-spot.timer \
 /usr/lib/systemd/system/sbfspot-archive.service \
 /usr/lib/systemd/system/sbfspot-archive.timer"
+# --man=no: the debian:trixie image excludes /usr/share/man, so the Documentation=
+# man pages cannot be found there. The man pages are checked from the .deb below.
 check "systemd-analyze verify on the installed units" \
-    systemd-analyze verify $UNITS
+    systemd-analyze verify --man=no $UNITS
+check "man pages SBFspot.1 and sbfspot-run.8 are in the .deb" \
+    sh -c "dpkg -c '$DEB' | grep -q 'usr/share/man/man1/SBFspot.1.gz' && dpkg -c '$DEB' | grep -q 'usr/share/man/man8/sbfspot-run.8.gz'"
 
 # --- purge leaves no files behind ------------------------------------------
 # Shared directories such as /usr/bin or /etc belong to other packages and are
