@@ -54,9 +54,11 @@ fi
 
 # Lintian: any tag line (E/W/I/P/X/C/O prefix) is a failure. Overrides in
 # debian/ already hide the documented ones.
+# lintian runs as an unprivileged user (it warns when run as root).
+id builder >/dev/null 2>&1 || useradd -m builder
 cd "$WORK/run1"
 set +e
-lintian --pedantic --display-info --display-experimental \
+runuser -u builder -- lintian --pedantic --display-info --display-experimental \
     "sbfspot_3.9.12-1_$ARCH.changes" > "$WORK/lintian-$ARCH.txt" 2>&1
 lrc=$?
 set -e
@@ -80,7 +82,7 @@ if [ "$ARCH" = amd64 ]; then
     cp "$WORK/sbfspot_3.9.12.orig.tar.gz" "$WORK/run1/"
     cd "$WORK/run1"
     set +e
-    lintian --pedantic --display-info --display-experimental \
+    runuser -u builder -- lintian --pedantic --display-info --display-experimental \
         sbfspot_3.9.12-1.dsc > "$WORK/lintian-source.txt" 2>&1
     set -e
     cat "$WORK/lintian-source.txt"

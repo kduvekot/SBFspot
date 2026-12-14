@@ -29,6 +29,10 @@ apt-get install -y -q --no-install-recommends "$DEB" \
 
 BIN=/usr/libexec/sbfspot/SBFspot
 
+# Evidence in the log: the package's Depends as built (not what apt resolved).
+echo "--- Depends of the .deb:"
+dpkg-deb -f "$DEB" Depends
+
 # --- binary runs and reports SQLite support -------------------------------
 check "SBFspot -version prints 3.9.12" \
     sh -c 'test "$(SBFspot -version)" = 3.9.12'
