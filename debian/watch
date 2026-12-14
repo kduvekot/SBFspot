@@ -1,0 +1,2 @@
+version=4
+https://github.com/SBFspot/SBFspot/tags .*/V(\d\S*)\.tar\.gz
