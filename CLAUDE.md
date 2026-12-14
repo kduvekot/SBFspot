@@ -14,6 +14,8 @@ First commit on the branch: a CLAUDE.md with this whole prompt (it is loaded at 
 3. No secrets in the repo: no inverter passwords, Bluetooth addresses, locations, tokens or keys. Kees adds the GPG signing key as a repo secret himself; you only prepare the instructions (and a workflow that uses the secret by name).
 4. Check claims before stating them (upstream sources, Debian policy, GitHub docs) and say when something is your own construction rather than documented.
 5. Reports are short: what you did, what you checked (with evidence: lintian output, run links, hashes), what needs a decision.
+6. (Kees, relayed by the main session) Progress is also logged in `PROGRESS.md` on the orphan branch `claude/progress` (only that file, no upstream files). At the end of every turn, besides the report, add a short entry at the TOP: UTC time, step, what you did, evidence (commit hashes, sha256, lintian/run results), and "WAITING FOR: ...". Commit and push it as the very last action of every turn. Packaging work stays on `claude/debian-packaging`.
+7. Maintainer: Kees Duvekot <8507629+kduvekot@users.noreply.github.com> (numeric ID from repos/kduvekot/SBFspot owner.id). Copyright of debian/*: 2026 Kees Duvekot. Both CC-BY-NC-SA-3.0 with one full-text License paragraph.
 
 ## Standard (same as Kees's other Debian packages)
 - `debian/` with `3.0 (quilt)`, version `3.9.12-1`, distribution trixie, debhelper-compat 13, DEP-5 copyright (`License: CC-BY-NC-SA-3.0` with the full text and upstream attribution; not DFSG-free, so never for Debian main), DEP-12 upstream metadata, man page(s), systemd units via dh_installsystemd (timers instead of cron), a system user `sbfspot`, config in /etc/sbfspot (conffiles, never overwrite the administrator's), data in /var/lib/sbfspot.
@@ -33,4 +35,7 @@ Create and push the branch `claude/debian-packaging` with the CLAUDE.md. If push
 ## Progress
 - [x] Step 1: branch `claude/debian-packaging` created from origin/master; CLAUDE.md committed and pushed.
 - [x] Step 2: read `contribution/linux-release-pipeline` (linux-release.yml: 15-cell tarball matrix, reproducibility-notes.md with V3.9.12 hashes; reusable: SOURCE_DATE_EPOCH from tag commit, pinned snapshot for arm64, SBOM idea) and `claude/add-ci-release-pipeline-QKIcZ` (probe history, not reusable as-is). Upstream makefile (SBFspot/makefile): targets `sqlite`, LIBS = pthread bluetooth boost_date_time boost_system sqlite3.
-- [ ] Step 3: plan sent to main session; waiting for go.
+- [x] Step 3 (plan approved): lintian clean (`lintian 2.122.0 --pedantic --display-info --display-experimental` on .dsc and amd64 .changes, trixie chroot), 6 binary + 3 source overrides with reasons. Pinned tag V3.9.12 = 2d9d3b191edc23b08b1ac4545961132d79b53c69; master 4 commits ahead; orig = `git archive V3.9.12 | gzip -n -9`, sha256 8d839e4e…67329, no CLAUDE.md. Two amd64 builds identical (sha256 a4baa589…ce2). systemd-analyze verify OK; `sbfspot-run` without configs: exit 1 "no *.cfg files".
+- [ ] Step 3 remainder: arm64 build (qemu, trixie arm64 chroot) running; lint/hash pending. arm64 on the ARM runner (ubuntu-24.04-arm) still to be written as a workflow.
+- [x] Maintainer and copyright holder set to Kees Duvekot (8507629+kduvekot@users.noreply.github.com) in control, changelog, copyright.
+- [ ] Step 4: GitHub Actions workflow, not started (needs go).
