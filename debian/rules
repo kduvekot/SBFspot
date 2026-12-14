@@ -24,9 +24,12 @@ override_dh_auto_clean:
 	rm -rf SBFspot/sqlite
 
 override_dh_auto_build:
+	# -fPIE and -pie are given explicitly: on armhf the dpkg hardening flags did
+	# not add them (lintian hardening-no-pie in run 49338579665). On amd64 and
+	# arm64 the compiler defaults to PIE, so the flags change nothing there.
 	$(MAKE) -C SBFspot sqlite \
-		CXX="$(CXX) $(CPPFLAGS) $(CXXFLAGS)" \
-		LD="$(CXX) $(LDFLAGS)"
+		CXX="$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fPIE" \
+		LD="$(CXX) $(LDFLAGS) -pie"
 
 override_dh_auto_install:
 	install -d $(LIBDIR) debian/sbfspot/usr/bin
