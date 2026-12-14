@@ -1,0 +1,69 @@
+#!/bin/sh
+# sbfspot-run - poll every SBFspot inverter config, one after another.
+#
+# Usage: sbfspot-run spot | archive
+#
+#   spot     one normal SBFspot run per inverter (spot data, CSV and SQLite)
+#   archive  the same, plus the archived day data of the previous day (-ad1)
+#
+# Each *.cfg file in /etc/sbfspot/inverters.d is one inverter (MIS_Enabled=0).
+# A single lock serialises all runs on the host. Full description:
+# sbfspot-run(8).
+
+set -eu
+
+CONF=/etc/sbfspot/sbfspot.conf
+INVERTER_DIR=/etc/sbfspot/inverters.d
+BIN=/usr/bin/SBFspot
+LOCK_FILE=/run/sbfspot/sbfspot.lock
+TIMEOUT=120
+LOCK_WAIT=240
+
+usage() {
+    echo "usage: sbfspot-run spot|archive" >&2
+    exit 2
+}
+
+[ $# -eq 1 ] || usage
+
+if [ -r "$CONF" ]; then
+    # shellcheck source=/dev/null
+    . "$CONF"
+fi
+
+case $1 in
+    spot)    extra_args="" ;;
+    archive) extra_args="-ad1" ;;
+    *)       usage ;;
+esac
+mode=$1
+
+mkdir -p "$(dirname "$LOCK_FILE")"
+exec 9>"$LOCK_FILE"
+if ! flock -w "$LOCK_WAIT" 9; then
+    echo "sbfspot-run: $mode: lock $LOCK_FILE still busy after ${LOCK_WAIT}s, skipping" >&2
+    exit 75
+fi
+
+set -- "$INVERTER_DIR"/*.cfg
+if [ ! -e "$1" ]; then
+    echo "sbfspot-run: no *.cfg files in $INVERTER_DIR" >&2
+    exit 1
+fi
+
+rc=0
+for cfg in "$@"; do
+    name=$(basename "$cfg" .cfg)
+    echo "sbfspot-run: $mode: $name"
+    # extra_args is either empty or one fixed option, so no quoting needed.
+    # shellcheck disable=SC2086
+    if timeout "$TIMEOUT" "$BIN" "-cfg:$cfg" $extra_args; then
+        :
+    else
+        status=$?
+        echo "sbfspot-run: $mode: $name failed (exit $status)" >&2
+        rc=1
+    fi
+done
+
+exit "$rc"

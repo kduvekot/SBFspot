@@ -1,0 +1,33 @@
+Source: sbfspot
+Section: utils
+Priority: optional
+Maintainer: kduvekot <kduvekot@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               libboost-date-time-dev,
+               libboost-system-dev,
+               libbluetooth-dev,
+               libsqlite3-dev
+Standards-Version: 4.7.2
+Homepage: https://github.com/SBFspot/SBFspot
+Vcs-Git: https://github.com/kduvekot/SBFspot.git -b claude/debian-packaging
+Vcs-Browser: https://github.com/kduvekot/SBFspot/tree/claude/debian-packaging
+Rules-Requires-Root: no
+
+Package: sbfspot
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: logger for SMA solar inverters (SQLite build)
+ SBFspot reads spot data, day and month archives and events from SMA
+ solar inverters over Bluetooth or Speedwire and stores them in CSV files
+ and in an SQLite database.
+ .
+ This package provides the SQLite build of upstream SBFspot V3.9.12, one
+ binary (/usr/bin/SBFspot), a small runner (sbfspot-run) that polls the
+ configured inverters one after another under a lock, and systemd timers
+ for spot data (every 5 minutes) and a daily archive run.
+ .
+ Configuration: one file per inverter in /etc/sbfspot/inverters.d/.
+ Data: /var/lib/sbfspot.
+ .
+ This is not an official Debian package. The licence of SBFspot is
+ CC BY-NC-SA 3.0, which is not DFSG-free; see /usr/share/doc/sbfspot/copyright.

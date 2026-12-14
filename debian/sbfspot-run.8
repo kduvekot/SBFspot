@@ -1,0 +1,93 @@
+.TH SBFSPOT-RUN 8 "December 2026" "sbfspot 3.9.12" "System Administration"
+.SH NAME
+sbfspot-run \- poll all configured SMA inverters one after another
+.SH SYNOPSIS
+.B sbfspot-run
+.RI { spot | archive }
+.SH DESCRIPTION
+.B sbfspot-run
+runs
+.BR SBFspot (1)
+once for each
+.I /etc/sbfspot/inverters.d/*.cfg
+file, in name order, under one host-wide lock. With
+.B spot
+it collects spot data (CSV and SQLite). With
+.B archive
+it also archives the previous day's day data (\fB\-ad1\fR).
+.PP
+The systemd timers call it:
+.TP
+.B sbfspot-spot.timer
+starts
+.B sbfspot-spot.service
+every five minutes (minutes :00, :05, :10, ...).
+.TP
+.B sbfspot-archive.timer
+starts
+.B sbfspot-archive.service
+every day at 00:30 (local time). It catches up after downtime (Persistent=true).
+.PP
+Both services run as user and group
+.BR sbfspot ,
+with state in
+.I /var/lib/sbfspot
+and the lock in
+.IR /run/sbfspot .
+They do nothing (the unit is skipped) while no
+.I *.cfg
+file exists in
+.IR /etc/sbfspot/inverters.d .
+.SH SETTINGS
+.I /etc/sbfspot/sbfspot.conf
+is read as shell variables:
+.TP
+.B TIMEOUT
+Seconds one inverter poll may take before it is killed (default 120).
+.TP
+.B LOCK_WAIT
+Seconds a run waits for the lock before skipping (default 240; exit status 75).
+.PP
+Keep
+.B N * TIMEOUT
+below the timer interval, where
+.B N
+is the number of inverters.
+.SH EXIT STATUS
+0 if every inverter run succeeded. 1 if one failed or there are no configs.
+75 if the lock was still busy after
+.BR LOCK_WAIT .
+2 on a usage error.
+.SH BACKUP LOGGER: MOVING THE SCHEDULE
+To run this host as a backup that polls two and a half minutes after a primary
+logger, add a drop-in. Here the primary runs at :00, :05, ... and this host at
+:02:30, :07:30, ...:
+.PP
+.nf
+.RS
+# /etc/systemd/system/sbfspot-spot.timer.d/offset.conf
+[Timer]
+OnCalendar=
+OnCalendar=*:2/5:30
+.RE
+.fi
+.PP
+Then run
+.B systemctl daemon-reload
+and
+.BR "systemctl restart sbfspot-spot.timer" .
+The empty
+.B OnCalendar=
+line clears the packaged value before the new one is set.
+.SH LOGS
+Output goes to the journal:
+.PP
+.nf
+.RS
+journalctl -u sbfspot-spot.service -u sbfspot-archive.service
+.RE
+.fi
+.SH SEE ALSO
+.BR SBFspot (1),
+.BR systemd.timer (5),
+.BR flock (1).

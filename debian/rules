@@ -1,0 +1,39 @@
+#!/usr/bin/make -f
+# Build notes: debian/README.Debian. Upstream's SBFspot/makefile assigns
+# CFLAGS and LDFLAGS itself, so the dpkg flags are passed through the CXX
+# and LD variables instead (command-line CFLAGS would drop -DUSE_SQLITE).
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+include /usr/share/dpkg/buildflags.mk
+
+UPSTREAM_BIN := SBFspot/sqlite/bin/SBFspot
+LIBDIR       := debian/sbfspot/usr/lib/sbfspot
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	rm -rf SBFspot/sqlite
+
+override_dh_auto_build:
+	$(MAKE) -C SBFspot sqlite \
+		CXX="$(CXX) $(CPPFLAGS) $(CXXFLAGS)" \
+		LD="$(CXX) $(LDFLAGS)"
+
+override_dh_auto_install:
+	install -d $(LIBDIR) debian/sbfspot/usr/bin
+	install -m 0755 $(UPSTREAM_BIN) $(LIBDIR)/SBFspot
+	# Upstream finds TagList*.txt and date_time_zonespec.csv next to the
+	# real executable (realpath of argv[0]), so they live in $(LIBDIR).
+	install -m 0644 SBFspot/TagList*.txt SBFspot/date_time_zonespec.csv $(LIBDIR)/
+	ln -s ../lib/sbfspot/SBFspot debian/sbfspot/usr/bin/SBFspot
+	install -m 0755 debian/sbfspot-run debian/sbfspot/usr/bin/sbfspot-run
+	install -d debian/sbfspot/etc/sbfspot/inverters.d
+	install -m 0644 debian/conf/sbfspot.conf debian/sbfspot/etc/sbfspot/sbfspot.conf
+	install -m 0644 debian/conf/inverters.d/inverter.cfg.example \
+		debian/sbfspot/etc/sbfspot/inverters.d/inverter.cfg.example
+	install -d debian/sbfspot/var/lib/sbfspot
+	# Owner sbfspot:sbfspot is set by systemd (StateDirectory=) at run time.
+	install -d debian/sbfspot/usr/share/doc/sbfspot/examples
+	install -m 0644 SBFspot/SBFspot.cfg debian/sbfspot/usr/share/doc/sbfspot/examples/SBFspot.cfg
+	install -m 0644 SBFspot/CreateSQLiteDB.sql debian/sbfspot/usr/share/doc/sbfspot/examples/CreateSQLiteDB.sql

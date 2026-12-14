@@ -1,0 +1,74 @@
+.TH SBFSPOT 1 "December 2026" "sbfspot 3.9.12" "User Commands"
+.SH NAME
+SBFspot \- read SMA solar inverter data over Bluetooth or Speedwire
+.SH SYNOPSIS
+.B SBFspot
+.RI [ options ]
+.br
+.B SBFspot
+.B \-cfg:/etc/sbfspot/inverters.d/
+.IR name .cfg
+.RI [ options ]
+.SH DESCRIPTION
+.B SBFspot
+polls an SMA inverter, writes spot data to CSV files and to an SQLite database,
+and can archive day and month data and events. This package provides the
+SQLite build of upstream SBFspot V3.9.12.
+.PP
+The binary is installed as
+.IR /usr/lib/sbfspot/SBFspot .
+.B /usr/bin/SBFspot
+is a symbolic link to it. The data files
+.I TagList*.txt
+and
+.I date_time_zonespec.csv
+must sit next to the real binary, because upstream looks for them there.
+.SH OPTIONS
+Upstream options are documented by
+.BR "SBFspot \-?" .
+The ones this package's runner uses are:
+.TP
+.B \-cfg:\fIFILE\fR
+Use this configuration file. Give a full path, so the file is not looked up next
+to the executable.
+.TP
+.B \-ad1
+Also archive the day data of the previous day (used by the archive timer).
+.TP
+.B \-nocsv, \-nosql, \-sp0
+Disable CSV export, SQL export, or the spot CSV file respectively.
+.TP
+.B \-v#, \-d#
+Verbose and debug level, 0\(en5.
+.SH CONFIGURATION
+Use one configuration file per inverter, with
+.B MIS_Enabled=0
+(the inverters are polled one after another, not as one multi-inverter set).
+Start from
+.IR /etc/sbfspot/inverters.d/inverter.cfg.example .
+The full option reference is
+.IR /usr/share/doc/sbfspot/examples/SBFspot.cfg .
+.PP
+Configuration files contain the inverter password. Keep them readable by the
+.B sbfspot
+group only (mode 0640, owner root, group sbfspot).
+.SH FILES
+.TP
+.I /usr/lib/sbfspot/SBFspot
+The executable.
+.TP
+.I /usr/lib/sbfspot/TagList*.txt, /usr/lib/sbfspot/date_time_zonespec.csv
+Data files read at run time.
+.TP
+.I /etc/sbfspot/inverters.d/*.cfg
+One configuration file per inverter.
+.TP
+.I /var/lib/sbfspot
+Data: CSV trees and the SQLite database, as set in the configuration files.
+.SH SEE ALSO
+.BR sbfspot-run (8).
+.PP
+Upstream project: https://github.com/SBFspot/SBFspot
+.SH LICENSE
+CC BY-NC-SA 3.0, non-commercial use only. See
+.IR /usr/share/doc/sbfspot/copyright .

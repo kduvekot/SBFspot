@@ -1,0 +1,10 @@
+[Unit]
+Description=Run SBFspot daily archive once a day
+
+[Timer]
+OnCalendar=*-*-* 00:30:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

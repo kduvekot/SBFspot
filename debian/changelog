@@ -1,0 +1,12 @@
+sbfspot (3.9.12-1) trixie; urgency=medium
+
+  * New package: upstream SBFspot V3.9.12 (SQLite build), packaged from the
+    upstream tag V3.9.12 (commit 2d9d3b191edc23b08b1ac4545961132d79b53c69).
+  * Dynamic linking against libbluetooth, Boost and libsqlite3 (upstream's
+    own binaries link Bluetooth and Boost statically).
+  * Layout: binary and its data files in /usr/lib/sbfspot, /usr/bin/SBFspot
+    symlink, per-inverter configs in /etc/sbfspot/inverters.d, data in
+    /var/lib/sbfspot, runner sbfspot-run with systemd timers.
+  * Not an official Debian package.
+
+ -- kduvekot <kduvekot@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0000

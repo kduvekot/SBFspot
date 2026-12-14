@@ -1,0 +1,19 @@
+[Unit]
+Description=SBFspot spot data run for all configured SMA inverters
+Documentation=man:sbfspot-run(8) man:sbfspot(1)
+ConditionPathExistsGlob=/etc/sbfspot/inverters.d/*.cfg
+
+[Service]
+Type=oneshot
+User=sbfspot
+Group=sbfspot
+ExecStart=/usr/bin/sbfspot-run spot
+StateDirectory=sbfspot
+RuntimeDirectory=sbfspot
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_BLUETOOTH

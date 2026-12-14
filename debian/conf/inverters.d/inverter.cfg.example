@@ -1,0 +1,34 @@
+# /etc/sbfspot/inverters.d/inverter.cfg.example
+#
+# This file is NOT read (only *.cfg is). To add an inverter:
+#
+#   cp inverter.cfg.example myinverter.cfg
+#   chown root:sbfspot myinverter.cfg
+#   chmod 0640 myinverter.cfg          # it holds the inverter password
+#
+# Then edit the values below. Every option is documented in the full upstream
+# sample: /usr/share/doc/sbfspot/examples/SBFspot.cfg
+
+# Inverter address. Use IP_Address for Speedwire (recommended for a
+# permanent logger) or BTAddress for Bluetooth, never both.
+IP_Address=192.0.2.10
+#BTAddress=00:00:00:00:00:00
+
+# User password of the inverter (SMA default is 0000; change it on the device).
+Password=CHANGE-ME
+
+# One inverter per file. The inverters are polled one after another by
+# sbfspot-run, so multi-inverter support between them is disabled.
+MIS_Enabled=0
+
+# Where CSV files go. Use one directory per inverter.
+OutputPath=/var/lib/sbfspot/inverter1/%Y
+OutputPathEvents=/var/lib/sbfspot/inverter1/%Y/Events
+
+# SQLite database. Several inverter files may point at the same database.
+SQL_Database=/var/lib/sbfspot/SBFspot.db
+
+# Location and time zone for sunrise/sunset and time stamps (set your own).
+Latitude=0.00
+Longitude=0.00
+Timezone=UTC

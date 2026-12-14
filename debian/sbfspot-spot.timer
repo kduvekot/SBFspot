@@ -1,0 +1,10 @@
+[Unit]
+Description=Run SBFspot spot data every 5 minutes
+
+[Timer]
+# Minutes :00, :05, :10, ... Override with a drop-in (see sbfspot-run(8)).
+OnCalendar=*:0/5
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

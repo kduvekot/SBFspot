@@ -1,0 +1,2 @@
+# System user for SBFspot (see sysusers.d(5)).
+u sbfspot - "SBFspot inverter logger" /var/lib/sbfspot /usr/sbin/nologin

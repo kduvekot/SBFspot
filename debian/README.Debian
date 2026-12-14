@@ -1,0 +1,62 @@
+sbfspot for Debian - notes on this package
+==========================================
+
+This is NOT an official Debian package. It is built from the upstream
+SBFspot tag V3.9.12 by the packaging workflow of
+https://github.com/kduvekot/SBFspot. Upstream: https://github.com/SBFspot/SBFspot
+
+Licence
+-------
+SBFspot is licensed under CC BY-NC-SA 3.0 (non-commercial, share-alike). That
+licence is not DFSG-free, so this package cannot go to Debian main. The full
+licence text is in /usr/share/doc/sbfspot/copyright.
+
+Linking differs from upstream
+-----------------------------
+Upstream's prebuilt binaries link libbluetooth and Boost statically. This
+package links them dynamically, as Debian policy asks. The binary's run-time
+dependencies are therefore the Debian libraries (libbluetooth3, the Boost
+shared libraries, libsqlite3) listed by dpkg-shlibdeps.
+
+Layout
+------
+  /usr/lib/sbfspot/SBFspot              the executable
+  /usr/lib/sbfspot/TagList*.txt         data files (upstream looks for them
+  /usr/lib/sbfspot/date_time_zonespec.csv next to the real executable)
+  /usr/bin/SBFspot                      symlink to the executable
+  /usr/bin/sbfspot-run                  runner: polls each inverter in turn
+  /etc/sbfspot/sbfspot.conf             runner settings (conffile)
+  /etc/sbfspot/inverters.d/*.cfg        one file per inverter (not packaged)
+  /etc/sbfspot/inverters.d/inverter.cfg.example  template (conffile)
+  /var/lib/sbfspot                      data, owned by user sbfspot
+  /usr/share/doc/sbfspot/examples/      upstream SBFspot.cfg and SQL schema
+
+First use
+---------
+  1. Create one config per inverter:
+       cp /etc/sbfspot/inverters.d/inverter.cfg.example /etc/sbfspot/inverters.d/myinverter.cfg
+       chown root:sbfspot /etc/sbfspot/inverters.d/myinverter.cfg
+       chmod 0640 /etc/sbfspot/inverters.d/myinverter.cfg
+     and set IP_Address (or BTAddress), Password, Latitude, Longitude, Timezone.
+  2. Test one inverter by hand:
+       sudo -u sbfspot /usr/bin/sbfspot-run spot
+  3. The timers are enabled at install time. They skip the run while no *.cfg
+     file exists.
+
+Schedule
+--------
+  sbfspot-spot.timer     every 5 minutes (minutes :00, :05, ...)
+  sbfspot-archive.timer  daily at 00:30
+Move the spot schedule with a drop-in; sbfspot-run(8) has an example that
+polls 2.5 minutes after the primary logger.
+
+Configuration files contain inverter passwords: keep them mode 0640, group
+sbfspot. Never store them world-readable.
+
+Packaging decisions
+-------------------
+  * The package builds only the SBFspot/ subdirectory of the upstream tree;
+    the upload daemon and service in the other directories are not packaged.
+  * MQTT: upstream calls an external mosquitto_pub program. Install
+    mosquitto-clients yourself if you use it.
+  * The orig tarball is the upstream tag V3.9.12 as-is, created by git archive.
