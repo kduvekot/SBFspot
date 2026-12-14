@@ -10,6 +10,6 @@ sbfspot source: debian-watch-file-is-missing
 
 # Long lines are verbatim upstream text: the CC BY-NC-SA 3.0 licence text in
 # debian/copyright, and upstream license.md and README.md.
-sbfspot source: very-long-line-length-in-source-file [debian/copyright*]
-sbfspot source: very-long-line-length-in-source-file [license.md*]
-sbfspot source: very-long-line-length-in-source-file [README.md*]
+sbfspot source: very-long-line-length-in-source-file *[debian/copyright*]
+sbfspot source: very-long-line-length-in-source-file *[license.md*]
+sbfspot source: very-long-line-length-in-source-file *[README.md*]

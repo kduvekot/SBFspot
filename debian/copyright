@@ -2,17 +2,17 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: SBFspot
 Upstream-Contact: https://github.com/SBFspot/SBFspot
 Source: https://github.com/SBFspot/SBFspot/tree/V3.9.12
+Comment: SBFspot is licensed under CC BY-NC-SA 3.0 (non-commercial use only).
+ That licence is not DFSG-free, so this package is not suitable for Debian
+ main. The full licence text is in the paragraph below.
 
 Files: *
 Copyright: 2012-2025 SBF <https://github.com/SBFspot/SBFspot>
 License: CC-BY-NC-SA-3.0
- Non-commercial use only. This licence is not DFSG-free, so this package
- is not suitable for Debian main. Full text below.
 
 Files: debian/*
 Copyright: 2026 the sbfspot packagers
 License: CC-BY-NC-SA-3.0
- Same licence as the upstream work.
 
 License: CC-BY-NC-SA-3.0
  Full licence text, copied verbatim from the upstream file license.md at
