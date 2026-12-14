@@ -9,4 +9,4 @@ sbfspot (3.9.12-1) trixie; urgency=medium
     /var/lib/sbfspot, runner sbfspot-run with systemd timers.
   * Not an official Debian package.
 
- -- kduvekot <kduvekot@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0000
+ -- Kees Duvekot <8507629+kduvekot@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0000
