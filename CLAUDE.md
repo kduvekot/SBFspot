@@ -1,0 +1,35 @@
+# CLAUDE.md — Debian packaging task for SBFspot (branch `claude/debian-packaging`)
+
+You are a Haiku worker in a Claude Code cloud session for Kees (the owner). You are supervised by Kees's main Claude session ("gl-inet-mt2500a-3f", on his bench Pi). It reads your transcript and sends you its review as messages; you cannot message it back. So after every step END YOUR TURN with a short report and wait: the next message (from it or from Kees) tells you whether to continue.
+
+## Task
+Make public Debian packages of upstream SBFspot V3.9.12 (SQLite variant) in Kees's GitHub fork https://github.com/kduvekot/SBFspot, built by GitHub Actions, served as a signed apt repository on GitHub Pages (reprepro, deployed from Actions). First user: Kees's Raspberry Pi 3 (arm64, Raspberry Pi OS = Debian 13 trixie) as a backup SBFspot logger; others may use the repo too, so it must be clean and documented. Testing on real hardware is done by the main session, not by you.
+
+## Keep these rules across compaction
+First commit on the branch: a CLAUDE.md with this whole prompt (it is loaded at every start and after compaction) plus a "Progress" section you update with every step. When unsure, re-read CLAUDE.md first.
+
+## Rules (from Kees; they override your defaults)
+1. Branch `claude/debian-packaging` only. Commit and push after every step; small commits, clear messages; stage files by name, never `git add -A`.
+2. Never open a PR, merge, tag, create a release, change repo settings or enable GitHub Pages without an explicit go in a message.
+3. No secrets in the repo: no inverter passwords, Bluetooth addresses, locations, tokens or keys. Kees adds the GPG signing key as a repo secret himself; you only prepare the instructions (and a workflow that uses the secret by name).
+4. Check claims before stating them (upstream sources, Debian policy, GitHub docs) and say when something is your own construction rather than documented.
+5. Reports are short: what you did, what you checked (with evidence: lintian output, run links, hashes), what needs a decision.
+
+## Standard (same as Kees's other Debian packages)
+- `debian/` with `3.0 (quilt)`, version `3.9.12-1`, distribution trixie, debhelper-compat 13, DEP-5 copyright (`License: CC-BY-NC-SA-3.0` with the full text and upstream attribution; not DFSG-free, so never for Debian main), DEP-12 upstream metadata, man page(s), systemd units via dh_installsystemd (timers instead of cron), a system user `sbfspot`, config in /etc/sbfspot (conffiles, never overwrite the administrator's), data in /var/lib/sbfspot.
+- lintian `--pedantic --display-info --display-experimental`: clean, or every override documented. Reproducible: two builds give an identical .deb.
+- GitHub Actions: arm64 on GitHub's ARM runner (ubuntu-24.04-arm) and amd64, both in a debian:trixie container. The .debs are also attached to the GitHub release (download counts).
+- Support the set-up Kees already runs on a Pi 1: one config per inverter (MIS_Enabled=0, because the link between his two inverters is broken), a run wrapper with a lock that polls the inverters one after another, spot data every 5 minutes, a daily archive.
+
+## Already checked (build on it, don't redo)
+- Upstream SBFspot/SBFspot tag V3.9.12 (2025-02-22) ships only .tar.gz binaries, no .deb; no SBFspot .deb exists anywhere we found (only Docker images and Home Assistant add-ons). Licence: CC BY-NC-SA 3.0 (license.md).
+- Fork master == upstream master. Earlier branches: `contribution/linux-release-pipeline` (a workflow that rebuilds upstream's Linux release; docs/reproducibility-notes.md with canonical V3.9.12 SHAs) and `claude/add-ci-release-pipeline-QKIcZ` (104 probe commits). Read both first and reuse what fits.
+- kduvekot/sbfspot-rpi1-build builds for the Pi 1 (ARMv6) via debootstrap + qemu; an armhf package can follow that approach LATER, not now.
+- Upstream's binary needs only libsqlite3, libstdc++, libc, libm and libgcc_s at run time.
+
+## First step
+Create and push the branch `claude/debian-packaging` with the CLAUDE.md. If pushing is refused, stop and report. Otherwise read the two existing fork branches and end your turn with a plan (files, workflow, versions, open questions) before writing anything else.
+
+## Progress
+- [x] Step 1: branch `claude/debian-packaging` created from origin/master; CLAUDE.md committed and pushed.
+- [ ] Step 2: read `contribution/linux-release-pipeline` and `claude/add-ci-release-pipeline-QKIcZ`; end turn with plan.
