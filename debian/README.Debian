@@ -52,6 +52,19 @@ Schedule
 Move the spot schedule with a drop-in; sbfspot-run(8) has an example that
 polls 2.5 minutes after the primary logger.
 
+Architectures
+-------------
+  amd64, arm64   built on GitHub runners in debian:trixie.
+  armhf          built for ARMv6 with VFPv2 (the Raspberry Pi 1 and Zero CPU),
+                 in a Raspbian trixie armhf rootfs made with debootstrap and
+                 qemu-arm-static. The verify step checks Tag_CPU_arch: v6 and
+                 Tag_FP_arch: VFPv2 in the binary. It is meant for Raspberry Pi
+                 OS 32-bit (Raspbian), Pi 1 and Zero, and Debian armhf.
+                 Newer 32-bit Raspberry Pis should run the ARMv6 binary, which
+                 is my expectation from the ARM architecture, not something
+                 tested here. The Raspbian archive key is pinned by
+                 fingerprint in .github/scripts/make-raspbian-rootfs.sh.
+
 Clock on a Raspberry Pi
 -----------------------
 A Raspberry Pi has no real-time clock, so after boot the time is wrong until

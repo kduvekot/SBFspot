@@ -51,28 +51,43 @@ readelf -h "$BIN" > "$TMP/elf-h.txt"
 readelf -l "$BIN" > "$TMP/elf-l.txt"
 case $ARCH in
     amd64)
+        want_class='ELF64'
         want_machine='X86-64'
         want_interp='/lib64/ld-linux-x86-64.so.2'
         ;;
     arm64)
+        want_class='ELF64'
         want_machine='AArch64'
         want_interp='/lib/ld-linux-aarch64.so.1'
+        ;;
+    armhf)
+        want_class='ELF32'
+        want_machine='ARM'
+        want_interp='/lib/ld-linux-armhf.so.3'
         ;;
     *)
         echo "FAIL: no expectations defined for architecture $ARCH" >&2
         exit 1
         ;;
 esac
-check "ELF class is ELF64 on $ARCH" \
-    sh -c "grep -q 'Class:.*ELF64' '$TMP/elf-h.txt'" --
+check "ELF class is $want_class on $ARCH" \
+    sh -c "grep -q 'Class:.*$want_class' '$TMP/elf-h.txt'"
 check "ELF machine is $want_machine" \
     sh -c "grep -q 'Machine:.*$want_machine' '$TMP/elf-h.txt'"
 check "interpreter is $want_interp" \
     sh -c "grep -q 'Requesting program interpreter: $want_interp' '$TMP/elf-l.txt'"
 
-# Hook for further architecture checks (the armhf job adds readelf -A checks
-# for Tag_CPU_arch=v6 and Tag_FP_arch=VFPv2 here).
-arch_specific_checks() { :; }
+# Architecture-specific ABI checks. armhf is built for ARMv6 + VFPv2 (the
+# Raspberry Pi 1 / Zero CPU); a binary with other tags would crash there.
+arch_specific_checks() {
+    case $ARCH in
+        armhf)
+            readelf -A "$BIN" > "$TMP/elf-A.txt"
+            check "ABI tag Tag_CPU_arch is v6" grep -q 'Tag_CPU_arch: v6$' "$TMP/elf-A.txt"
+            check "ABI tag Tag_FP_arch is VFPv2" grep -q 'Tag_FP_arch: VFPv2$' "$TMP/elf-A.txt"
+            ;;
+    esac
+}
 arch_specific_checks
 
 # --- system user from sysusers ---------------------------------------------

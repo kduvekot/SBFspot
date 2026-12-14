@@ -102,3 +102,109 @@ jobs:
             -v "$PWD/.github/scripts:/ci/scripts:ro" \
             debian:trixie \
             sh /ci/scripts/verify-deb.sh "/ci/artifacts/sbfspot_3.9.12-1_${{ matrix.arch }}.deb"
+
+  # armhf (ARMv6 + VFPv2, Raspberry Pi 1 / Zero and 32-bit Raspberry Pi OS):
+  # a Raspbian trixie armhf rootfs made with debootstrap, run under
+  # qemu-arm-static on the x86-64 runner. Docker's arm/v6 image is armel, and
+  # arm/v7 is ARMv7, so neither fits (see kduvekot/sbfspot-rpi1-build).
+  build-armhf:
+    name: build (armhf)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned upstream tag and check it
+        run: |
+          git fetch --no-tags "$UPSTREAM_URL" "+refs/tags/$UPSTREAM_TAG:refs/tags/$UPSTREAM_TAG"
+          got=$(git rev-parse "$UPSTREAM_TAG^{commit}")
+          if [ "$got" != "$UPSTREAM_COMMIT" ]; then
+            echo "::error::$UPSTREAM_TAG is $got, expected $UPSTREAM_COMMIT" >&2
+            exit 1
+          fi
+
+      - name: Create the orig tarball from the tag and copy debian/
+        run: |
+          mkdir -p work out
+          git archive --format=tar --prefix=sbfspot-3.9.12/ "$UPSTREAM_TAG" \
+            | gzip -n -9 > work/sbfspot_3.9.12.orig.tar.gz
+          cp -a debian work/
+
+      - name: Install qemu-user-static and debootstrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static debootstrap binfmt-support curl
+
+      - name: Create the Raspbian trixie armhf rootfs (pinned key)
+        run: sudo sh .github/scripts/make-raspbian-rootfs.sh "$RUNNER_TEMP/rootfs"
+
+      - name: Build in the rootfs (two builds, compared; lintian)
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo mkdir -p "$RF/ci/out"
+          sudo cp -a work "$RF/ci/" 
+          sudo mkdir -p "$RF/ci/scripts" && sudo cp .github/scripts/build-deb.sh "$RF/ci/scripts/"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          cp /etc/resolv.conf /tmp/resolv.conf && sudo cp /tmp/resolv.conf "$RF/etc/resolv.conf"
+          sudo chroot "$RF" sh /ci/scripts/build-deb.sh /ci/work /ci/out
+          sudo cp -a "$RF/ci/out/." out/
+
+      - name: Unmount the rootfs
+        if: always()
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbfspot-armhf
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+  verify-armhf:
+    name: verify (armhf)
+    needs: build-armhf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out this branch (for the scripts)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Download the built artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sbfspot-armhf
+          path: artifacts
+
+      - name: Install qemu-user-static and debootstrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static debootstrap binfmt-support curl
+
+      - name: Create a fresh Raspbian trixie armhf rootfs (pinned key)
+        run: sudo sh .github/scripts/make-raspbian-rootfs.sh "$RUNNER_TEMP/rootfs"
+
+      - name: Install the .deb into the clean rootfs and verify
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo mkdir -p "$RF/ci/artifacts" "$RF/ci/scripts"
+          sudo cp artifacts/sbfspot_3.9.12-1_armhf.deb "$RF/ci/artifacts/"
+          sudo cp .github/scripts/verify-deb.sh "$RF/ci/scripts/"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          cp /etc/resolv.conf /tmp/resolv.conf && sudo cp /tmp/resolv.conf "$RF/etc/resolv.conf"
+          sudo chroot "$RF" sh /ci/scripts/verify-deb.sh /ci/artifacts/sbfspot_3.9.12-1_armhf.deb
+
+      - name: Unmount the rootfs
+        if: always()
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
