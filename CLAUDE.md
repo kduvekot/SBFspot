@@ -39,5 +39,5 @@ Create and push the branch `claude/debian-packaging` with the CLAUDE.md. If push
 - [x] debian/watch added (uscan --report: newest 3.9.12 = local); lint clean; final amd64 deb 5d35402e…410c6 (reproducible), .dsc c3fae663…d1e5b.
 - [~] arm64: built in the trixie arm64 chroot under qemu (sha256 4c75d230…0550d7, built before the maintainer change, so not the final artifact); lintian gave no findings. Final arm64 build is for the GitHub ARM runner in the workflow step.
 - [x] Maintainer and copyright holder set to Kees Duvekot (8507629+kduvekot@users.noreply.github.com) in control, changelog, copyright.
-- [x] Step 4: time-sync fix (98c1331); CI workflow `.github/workflows/build-deb.yml` + `.github/scripts/build-deb.sh` (165bfa6). Run 49316753600: both jobs success. amd64 deb 5f326fa5…b10c8? see PROGRESS.md; arm64 deb 4ff91024…afcd2.
+- [x] Step 4: time-sync fix (98c1331); CI workflow `.github/workflows/build-deb.yml` + `.github/scripts/build-deb.sh` (165bfa6). Run 49316753600: both jobs success. amd64 deb 5f326fa59f20a724ecdf981a40e99b0a1a062aada0bbe025b25cb57b91a3c654; arm64 deb 4ff91024b63249ae482f4bb01b59dd2da5d79c2ba412adf1d68be984120afcd2.
 - [ ] armhf (Raspbian trixie, ARMv6) job: not started, Kees decides.
