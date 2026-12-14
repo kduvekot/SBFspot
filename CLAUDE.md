@@ -32,4 +32,5 @@ Create and push the branch `claude/debian-packaging` with the CLAUDE.md. If push
 
 ## Progress
 - [x] Step 1: branch `claude/debian-packaging` created from origin/master; CLAUDE.md committed and pushed.
-- [ ] Step 2: read `contribution/linux-release-pipeline` and `claude/add-ci-release-pipeline-QKIcZ`; end turn with plan.
+- [x] Step 2: read `contribution/linux-release-pipeline` (linux-release.yml: 15-cell tarball matrix, reproducibility-notes.md with V3.9.12 hashes; reusable: SOURCE_DATE_EPOCH from tag commit, pinned snapshot for arm64, SBOM idea) and `claude/add-ci-release-pipeline-QKIcZ` (probe history, not reusable as-is). Upstream makefile (SBFspot/makefile): targets `sqlite`, LIBS = pthread bluetooth boost_date_time boost_system sqlite3.
+- [ ] Step 3: plan sent to main session; waiting for go.
