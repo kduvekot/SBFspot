@@ -7,4 +7,10 @@ sbfspot: initial-upload-closes-no-bugs
 # TagList*.txt are language tables read by the binary at run time, not
 # documentation. Upstream looks them up next to the real executable, so the
 # files live in /usr/share/sbfspot and are symlinked into /usr/libexec/sbfspot.
-sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagList*
+# (Lintian does not expand wildcards in the context, so each file is listed.)
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListDE-DE.txt
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListEN-US.txt
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListES-ES.txt
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListFR-FR.txt
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListIT-IT.txt
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagListNL-NL.txt
