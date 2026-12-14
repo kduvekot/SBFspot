@@ -3,6 +3,7 @@ Section: utils
 Priority: optional
 Maintainer: kduvekot <kduvekot@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
+               libdebhelper-perl,
                libboost-date-time-dev,
                libboost-system-dev,
                libbluetooth-dev,
