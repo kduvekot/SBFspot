@@ -78,26 +78,27 @@ is reached at once and the ordering does nothing. Enable one of these:
 Recommended on a Pi. Without one, the timers still run, but the first run after
 boot may use a wrong time.
 
-Bluetooth capabilities (OPEN QUESTION)
---------------------------------------
-Both service units run as user sbfspot with AmbientCapabilities=CAP_NET_RAW
-CAP_NET_ADMIN, a matching CapabilityBoundingSet, and SupplementaryGroups=
-bluetooth. The bluetooth group is created by the bluez package, which this
-package recommends. NoNewPrivileges=yes stays on; ambient capabilities are
-compatible with it.
+Bluetooth
+---------
+Tested on hardware on 2026-12-14 (Raspberry Pi 3, built-in Bluetooth, arm64
+.deb from CI run 49335334981):
+  sudo -u sbfspot timeout 120 /usr/bin/SBFspot -v -finq -nocsv -nosql -cfg<inverter.cfg>
+run as the plain sbfspot user, which is not in the bluetooth group and has no
+capabilities. Result: exit 0 in 10 s, "Logon OK", device SB 3600TL-21, device
+status OK, Bluetooth signal 68.6 %, daily and total energy read.
 
-Upstream opens only RFCOMM stream sockets (Bluetooth.cpp), so it is not yet
-known whether these capabilities are needed at all. The Pi 1 build's setup.sh
-grants them with setcap, and says so, but that was not tested without them.
-The question stays open until a real-hardware test with and without the
-capabilities.
+So SBFspot needs neither CAP_NET_RAW nor CAP_NET_ADMIN, and not the bluetooth
+group. This matches the source: upstream opens only RFCOMM stream sockets
+(Bluetooth.cpp). The units therefore grant no capabilities
+(CapabilityBoundingSet= empty) and keep NoNewPrivileges=yes.
 
-A manual run as user sbfspot has NO capabilities. To test with the unit's
-properties, start the service, or use a transient unit:
-  sudo systemctl start sbfspot-spot.service
-  sudo systemd-run --uid=sbfspot --gid=sbfspot -p AmbientCapabilities="CAP_NET_RAW CAP_NET_ADMIN" \
-       -p CapabilityBoundingSet="CAP_NET_RAW CAP_NET_ADMIN" -p SupplementaryGroups=bluetooth \
-       -p NoNewPrivileges=yes /usr/bin/sbfspot-run spot
+Manual runs need no special set-up, and neither do the service units:
+  sudo -u sbfspot /usr/bin/sbfspot-run spot
+
+bluez is recommended (not depended upon) because the Bluetooth adapter is
+managed by bluetoothd from bluez: pairing the inverter and bringing the adapter
+up use bluetoothctl, and a Pi that does not have bluez cannot do that. This is
+my reasoning, not something the hardware test checked.
 
 Configuration files contain inverter passwords: keep them mode 0640, group
 sbfspot. Never store them world-readable.
