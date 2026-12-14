@@ -4,6 +4,9 @@
 # the packager, so their troff sources are kept in debian/ on purpose.
 sbfspot source: maintainer-manual-page
 
+# Upstream SBFspot tags are not GPG-signed, so uscan has no signature to check.
+sbfspot source: debian-watch-does-not-check-openpgp-signature
+
 # Long lines are verbatim upstream text: the CC BY-NC-SA 3.0 licence text in
 # debian/copyright, and upstream license.md and README.md.
 sbfspot source: very-long-line-length-in-source-file *[debian/copyright*]
