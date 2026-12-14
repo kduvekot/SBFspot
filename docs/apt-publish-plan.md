@@ -38,6 +38,25 @@ Status: PLAN ONLY. Nothing here is implemented or pushed. Each step needs Kees's
   (from https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints, read on 2026-12-14. The keys themselves were not compared in this session, because no SSH client is installed here.)
 - The job removes the deploy key file when it ends.
 
+## workflow_dispatch inputs (emergencies, so the branch is never opened by hand)
+
+With both rulesets active, no session and no person pushes to `gh-pages`. Every change goes through the publish workflow, which takes these inputs:
+
+- `action`: one of
+  - `publish`: add the verified `.deb`s of a given build run and commit to the pool.
+  - `republish`: rebuild the indexes and signatures from the `.deb`s already in the pool.
+  - `remove`: `reprepro remove trixie <package>` for a given version, then re-sign.
+  - `resign`: re-export the indexes with the current signing key (for example after a key change).
+- `run_id` or `commit`: the build run whose verified artifacts are used (for `publish`).
+- `version`: the package version (for `remove`).
+
+Rules for every run:
+- Each run writes a summary to `$GITHUB_STEP_SUMMARY`: what changed, and the sha256 of the `Release`, `InRelease` and `Packages` files before and after.
+- `publish` and `remove` refuse to run unless all verify jobs of the source run are `success`.
+- The deploy key is the only way the workflow pushes to `gh-pages`.
+
+These inputs are documented for maintainers in the README on `gh-pages` (maintainer section).
+
 ## Signing key
 
 - Secret `APT_SIGNING_KEY`: armored private key, set by Kees. Never stored in the repository.
