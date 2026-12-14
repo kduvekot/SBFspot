@@ -100,6 +100,13 @@ systemctl enable systemd-time-wait-sync.service  # systemd-timesyncd
 .PP
 time-sync.target does not wait by itself; without an enabled wait service it
 is reached at once. See /usr/share/doc/sbfspot/README.Debian.
+.SH BLUETOOTH CAPABILITIES
+The service units grant CAP_NET_RAW and CAP_NET_ADMIN as ambient capabilities
+and add the bluetooth group. Whether they are needed for RFCOMM is an open
+question, to be settled by a test on hardware. A manual run as user sbfspot
+has no capabilities: test through systemctl start sbfspot-spot.service or a
+systemd-run transient unit with the same properties (see
+/usr/share/doc/sbfspot/README.Debian).
 .SH SEE ALSO
 .BR SBFspot (1),
 .BR systemd.timer (5),

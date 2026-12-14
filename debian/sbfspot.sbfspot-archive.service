@@ -20,3 +20,10 @@ PrivateTmp=yes
 ProtectKernelTunables=yes
 ProtectControlGroups=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_BLUETOOTH
+# Bluetooth: the capabilities let sbfspot use the local adapter. They are
+# ambient, so NoNewPrivileges=yes still applies. Whether CAP_NET_RAW and
+# CAP_NET_ADMIN are needed for RFCOMM is OPEN (see README.Debian, "Bluetooth
+# capabilities"). The group "bluetooth" is created by the bluez package.
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+SupplementaryGroups=bluetooth

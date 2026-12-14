@@ -65,6 +65,27 @@ is reached at once and the ordering does nothing. Enable one of these:
 Recommended on a Pi. Without one, the timers still run, but the first run after
 boot may use a wrong time.
 
+Bluetooth capabilities (OPEN QUESTION)
+--------------------------------------
+Both service units run as user sbfspot with AmbientCapabilities=CAP_NET_RAW
+CAP_NET_ADMIN, a matching CapabilityBoundingSet, and SupplementaryGroups=
+bluetooth. The bluetooth group is created by the bluez package, which this
+package recommends. NoNewPrivileges=yes stays on; ambient capabilities are
+compatible with it.
+
+Upstream opens only RFCOMM stream sockets (Bluetooth.cpp), so it is not yet
+known whether these capabilities are needed at all. The Pi 1 build's setup.sh
+grants them with setcap, and says so, but that was not tested without them.
+The question stays open until a real-hardware test with and without the
+capabilities.
+
+A manual run as user sbfspot has NO capabilities. To test with the unit's
+properties, start the service, or use a transient unit:
+  sudo systemctl start sbfspot-spot.service
+  sudo systemd-run --uid=sbfspot --gid=sbfspot -p AmbientCapabilities="CAP_NET_RAW CAP_NET_ADMIN" \
+       -p CapabilityBoundingSet="CAP_NET_RAW CAP_NET_ADMIN" -p SupplementaryGroups=bluetooth \
+       -p NoNewPrivileges=yes /usr/bin/sbfspot-run spot
+
 Configuration files contain inverter passwords: keep them mode 0640, group
 sbfspot. Never store them world-readable.
 

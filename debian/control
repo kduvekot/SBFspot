@@ -17,6 +17,7 @@ Rules-Requires-Root: no
 Package: sbfspot
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: bluez
 Description: logger for SMA solar inverters (SQLite build)
  SBFspot reads spot data, day and month archives and events from SMA
  solar inverters over Bluetooth or Speedwire and stores them in CSV files
