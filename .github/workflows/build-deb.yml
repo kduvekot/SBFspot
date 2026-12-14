@@ -1,0 +1,72 @@
+# Builds the sbfspot .deb for amd64 and arm64 from the pinned upstream tag
+# V3.9.12 plus debian/ of this branch. Artifacts only: no release, no Pages,
+# no secrets. The build itself is .github/scripts/build-deb.sh, run inside a
+# debian:trixie container.
+name: build-deb
+
+on:
+  push:
+    branches: [claude/debian-packaging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Upstream SBFspot/SBFspot tag and the commit it must point to.
+  UPSTREAM_URL: https://github.com/SBFspot/SBFspot.git
+  UPSTREAM_TAG: V3.9.12
+  UPSTREAM_COMMIT: 2d9d3b191edc23b08b1ac4545961132d79b53c69
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Check out this branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned upstream tag and check it
+        run: |
+          git fetch --no-tags "$UPSTREAM_URL" "+refs/tags/$UPSTREAM_TAG:refs/tags/$UPSTREAM_TAG"
+          got=$(git rev-parse "$UPSTREAM_TAG^{commit}")
+          if [ "$got" != "$UPSTREAM_COMMIT" ]; then
+            echo "::error::$UPSTREAM_TAG is $got, expected $UPSTREAM_COMMIT" >&2
+            exit 1
+          fi
+          echo "$UPSTREAM_TAG -> $got"
+
+      - name: Create the orig tarball from the tag (git archive, gzip -n)
+        run: |
+          mkdir -p work out
+          git archive --format=tar --prefix=sbfspot-3.9.12/ "$UPSTREAM_TAG" \
+            | gzip -n -9 > work/sbfspot_3.9.12.orig.tar.gz
+          cp -a debian work/
+          sha256sum work/sbfspot_3.9.12.orig.tar.gz
+
+      - name: Build in debian:trixie (two builds, compared; lintian)
+        run: |
+          docker run --rm \
+            -v "$PWD/work:/ci/work" \
+            -v "$PWD/out:/ci/out" \
+            -v "$PWD/.github/scripts:/ci/scripts:ro" \
+            debian:trixie \
+            sh /ci/scripts/build-deb.sh /ci/work /ci/out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbfspot-${{ matrix.arch }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
