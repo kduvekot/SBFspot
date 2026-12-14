@@ -52,6 +52,19 @@ Schedule
 Move the spot schedule with a drop-in; sbfspot-run(8) has an example that
 polls 2.5 minutes after the primary logger.
 
+Clock on a Raspberry Pi
+-----------------------
+A Raspberry Pi has no real-time clock, so after boot the time is wrong until
+NTP has set it. Both service units order themselves After=time-sync.target
+(and Wants= it), so a run starts after that target is reached.
+
+time-sync.target only waits when a "wait" service is enabled. Without one it
+is reached at once and the ordering does nothing. Enable one of these:
+  chrony:     systemctl enable chrony-wait.service   (chrony-wait is Before=time-sync.target)
+  timesyncd:  systemctl enable systemd-time-wait-sync.service
+Recommended on a Pi. Without one, the timers still run, but the first run after
+boot may use a wrong time.
+
 Configuration files contain inverter passwords: keep them mode 0640, group
 sbfspot. Never store them world-readable.
 

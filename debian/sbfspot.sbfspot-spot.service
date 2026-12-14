@@ -2,6 +2,9 @@
 Description=SBFspot spot data run for all configured SMA inverters
 Documentation=man:sbfspot-run(8) man:sbfspot(1)
 ConditionPathExistsGlob=/etc/sbfspot/inverters.d/*.cfg
+# Raspberry Pis have no RTC: wait for the clock to be set (see README.Debian).
+Wants=time-sync.target
+After=time-sync.target
 
 [Service]
 Type=oneshot
