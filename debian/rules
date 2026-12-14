@@ -10,8 +10,15 @@ UPSTREAM_BIN := SBFspot/sqlite/bin/SBFspot
 LIBDIR       := debian/sbfspot/usr/libexec/sbfspot
 SHAREDIR     := debian/sbfspot/usr/share/sbfspot
 
+# dh_installsysusers is not in the compat 13 default sequence, so it is added.
 %:
-	dh $@
+	dh $@ --with installsysusers
+
+# Units are debian/sbfspot.<unit>.{service,timer}. dh_installsystemd only
+# finds debian/<package>.service by default, so each unit is named explicitly.
+override_dh_installsystemd:
+	dh_installsystemd --name=sbfspot-spot
+	dh_installsystemd --name=sbfspot-archive
 
 override_dh_auto_clean:
 	rm -rf SBFspot/sqlite
