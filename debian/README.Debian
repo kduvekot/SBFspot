@@ -21,8 +21,10 @@ shared libraries, libsqlite3) listed by dpkg-shlibdeps.
 Layout
 ------
   /usr/libexec/sbfspot/SBFspot              the executable
-  /usr/libexec/sbfspot/TagList*.txt         data files (upstream looks for them
-  /usr/libexec/sbfspot/date_time_zonespec.csv next to the real executable)
+  /usr/share/sbfspot/TagList*.txt           data files, symlinked into
+  /usr/share/sbfspot/date_time_zonespec.csv /usr/libexec/sbfspot/ because
+                                            upstream looks for them next to
+                                            the real executable
   /usr/bin/SBFspot                      symlink to the executable
   /usr/bin/sbfspot-run                  runner: polls each inverter in turn
   /etc/sbfspot/sbfspot.conf             runner settings (conffile)

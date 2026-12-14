@@ -4,7 +4,7 @@
 # the maintainer's own apt repository, so there is no Debian bug to close.
 sbfspot: initial-upload-closes-no-bugs
 
-# TagList*.txt are language tables read by the binary at run time. Upstream
-# looks them up next to the real executable (realpath of argv[0]), so they
-# stay in /usr/libexec/sbfspot. They are data, not documentation.
-sbfspot: package-contains-documentation-outside-usr-share-doc usr/libexec/sbfspot/TagList*
+# TagList*.txt are language tables read by the binary at run time, not
+# documentation. Upstream looks them up next to the real executable, so the
+# files live in /usr/share/sbfspot and are symlinked into /usr/libexec/sbfspot.
+sbfspot: package-contains-documentation-outside-usr-share-doc usr/share/sbfspot/TagList*

@@ -8,6 +8,7 @@ include /usr/share/dpkg/buildflags.mk
 
 UPSTREAM_BIN := SBFspot/sqlite/bin/SBFspot
 LIBDIR       := debian/sbfspot/usr/libexec/sbfspot
+SHAREDIR     := debian/sbfspot/usr/share/sbfspot
 
 %:
 	dh $@
@@ -24,8 +25,13 @@ override_dh_auto_install:
 	install -d $(LIBDIR) debian/sbfspot/usr/bin
 	install -m 0755 $(UPSTREAM_BIN) $(LIBDIR)/SBFspot
 	# Upstream finds TagList*.txt and date_time_zonespec.csv next to the
-	# real executable (realpath of argv[0]), so they live in $(LIBDIR).
-	install -m 0644 SBFspot/TagList*.txt SBFspot/date_time_zonespec.csv $(LIBDIR)/
+	# real executable (realpath of argv[0]). They are data, so they live in
+	# /usr/share/sbfspot and are symlinked next to the executable.
+	install -d $(SHAREDIR)
+	install -m 0644 SBFspot/TagList*.txt SBFspot/date_time_zonespec.csv $(SHAREDIR)/
+	for f in $(SHAREDIR)/*; do \
+		ln -s ../../share/sbfspot/$$(basename "$$f") $(LIBDIR)/$$(basename "$$f"); \
+	done
 	ln -s ../libexec/sbfspot/SBFspot debian/sbfspot/usr/bin/SBFspot
 	install -m 0755 debian/sbfspot-run debian/sbfspot/usr/bin/sbfspot-run
 	install -d debian/sbfspot/etc/sbfspot/inverters.d
