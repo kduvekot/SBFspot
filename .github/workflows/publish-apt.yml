@@ -70,13 +70,21 @@ jobs:
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends reprepro
 
-      - name: Build the apt tree (checksums, packages, unsigned)
-        run: sh .github/scripts/publish-apt.sh artifacts "$RUNNER_TEMP/apt-tree"
+      - name: Check out the published gh-pages (read only, for the existing pool)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+
+      - name: Build the apt tree from scratch (checksums, packages, unsigned)
+        run: sh .github/scripts/publish-apt.sh artifacts published "$RUNNER_TEMP/apt-tree"
 
       - name: Upload the dry-run tree
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apt-tree-dry-run-${{ inputs.run_id }}
           path: ${{ runner.temp }}/apt-tree
+          # Only dists/ and pool/: reprepro's database is never uploaded.
           if-no-files-found: error
           retention-days: 14

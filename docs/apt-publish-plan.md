@@ -23,7 +23,7 @@ Status: PLAN ONLY. Nothing here is implemented or pushed. Each step needs Kees's
 4. Check out `gh-pages` into a directory of its own.
 5. Write `conf/distributions`: Origin, Label, Codename `trixie`, Suite `trixie`, Architectures `amd64 arm64 armhf source`, Components `main`, SignWith from the signing key id.
 6. Import the signing key from the secret `APT_SIGNING_KEY` (armored private key). The key id comes from the secret `APT_SIGNING_KEY_ID`. Delete the key from the runner when the job ends.
-7. `reprepro includedeb trixie <deb>` for the three `.deb`s, `reprepro includedsc trixie <dsc>` for the source package.
+7. Build the tree from scratch in a temporary base directory (reprepro's database lives there, never on the served tree): re-add every `.deb` and `.dsc` already in the published `pool/` (from a read-only checkout of `gh-pages`), then the three new `.deb`s and the source package from the verified artifacts. Only `dists/` and `pool/` are copied out; the base directory is deleted at the end.
 8. Publish the public key as `sbfspot-archive-keyring.asc` in `gh-pages`. Its fingerprint is written into the README on `gh-pages`.
 9. Commit and push `gh-pages`.
 10. Attach the three `.deb`s to the GitHub release for the tag (download counts).
@@ -46,7 +46,7 @@ With both rulesets active, no session and no person pushes to `gh-pages`. Every 
 - `action`: one of
   - `publish`: add the verified `.deb`s of a given build run and commit to the pool.
   - `republish`: rebuild the indexes and signatures from the `.deb`s already in the pool.
-  - `remove`: `reprepro remove trixie <package>` for a given version, then re-sign.
+  - `remove`: rebuild from the pool without the given version (not yet implemented in the script), then re-sign.
   - `resign`: re-export the indexes with the current signing key (for example after a key change).
 - `run_id` or `commit`: the build run whose verified artifacts are used (for `publish`).
 - `version`: the package version (for `remove`).
@@ -98,7 +98,8 @@ Pin-Priority: 100
 `.github/workflows/publish-apt.yml`, input `dry_run` (default true), input `run_id`:
 - checks that the six build and verify jobs of the run are `success`;
 - downloads the three artifacts and checks their sha256 against each `SHA256SUMS`, and the `.deb` package, version and architecture;
-- builds the reprepro tree in a temporary directory, UNSIGNED, from an empty pool, and uploads it as `apt-tree-dry-run-<run_id>`.
+- checks out `gh-pages` read-only for the existing pool, builds the reprepro tree from scratch in a temporary base directory, UNSIGNED, and uploads only `dists/` and `pool/` as `apt-tree-dry-run-<run_id>`.
+- No stored database: every publish, republish, remove and resign rebuilds the tree from the pool (Kees's decision, 2026-12-15). The database is never published.
 - A real publish (`dry_run: false`) is refused until the secrets, deploy key and Pages are set up.
 
 ## Open questions for Kees
