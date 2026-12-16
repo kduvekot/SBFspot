@@ -20,6 +20,9 @@ README_SRC=$3
 RUN_ID=$4
 WORK=$5
 REPO=${REPO:?REPO must be set, e.g. kduvekot/SBFspot}
+# GH_PAGES_URL overrides the remote (used to test locally with a file:// repository).
+GH_PAGES_URL=${GH_PAGES_URL:-git@github.com:$REPO.git}
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 case "$MODE" in dry|real) ;; *) echo "::error::mode must be dry or real" >&2; exit 2 ;; esac
 [ -d "$TREE/dists" ] && [ -d "$TREE/pool" ] || { echo "::error::tree $TREE has no dists/ or pool/" >&2; exit 1; }
@@ -29,7 +32,7 @@ case "$MODE" in dry|real) ;; *) echo "::error::mode must be dry or real" >&2; ex
 README_SRC=$(cd "$(dirname "$README_SRC")" && pwd)/$(basename "$README_SRC")
 
 rm -rf "$WORK/gh-pages"
-git clone -q --depth 1 --branch gh-pages "git@github.com:$REPO.git" "$WORK/gh-pages"
+git clone -q --depth 1 --branch gh-pages "$GH_PAGES_URL" "$WORK/gh-pages"
 cd "$WORK/gh-pages"
 
 git rm -r -q --ignore-unmatch -- dists pool >/dev/null 2>&1 || true
@@ -37,7 +40,9 @@ rm -rf dists pool
 cp -a "$TREE/dists" "$TREE/pool" .
 cp "$TREE/sbfspot-archive-keyring.asc" sbfspot-archive-keyring.asc
 cp "$README_SRC" README.md
-git add -- dists pool sbfspot-archive-keyring.asc README.md
+# The landing page is generated from the same text as README.md.
+python3 "$SCRIPT_DIR/render-index.py" "$README_SRC" > index.html
+git add -- dists pool sbfspot-archive-keyring.asc README.md index.html
 
 if git diff --cached --quiet; then
     echo "gh-pages already has this tree; nothing to push"

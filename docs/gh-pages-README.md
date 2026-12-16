@@ -52,6 +52,10 @@ Pin-Priority: 100
 - The binary is `/usr/bin/SBFspot`. Configuration: one file per inverter in `/etc/sbfspot/inverters.d/` (see `sbfspot-run(8)`). Data: `/var/lib/sbfspot`.
 - Timers: spot data every 5 minutes, daily archive. Enable a time wait service on a Raspberry Pi (see `/usr/share/doc/sbfspot/README.Debian`, "Clock on a Raspberry Pi").
 
-## Not yet published
+## Release and links
 
-The repository is being set up; the first real publish has not happened yet.
+- Release with the three packages (amd64, arm64, armhf): https://github.com/kduvekot/SBFspot/releases/tag/debian/3.9.12-1
+- Issues and feature requests: https://github.com/kduvekot/SBFspot/issues
+- Source and build workflows: https://github.com/kduvekot/SBFspot
+
+The packages are built from upstream tag V3.9.12, unchanged, for Raspberry Pi 1 and Zero (armhf, ARMv6 with VFPv2), and for arm64 and amd64.
