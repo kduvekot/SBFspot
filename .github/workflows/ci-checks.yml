@@ -45,6 +45,7 @@ jobs:
         # -shellcheck= turns off actionlint's own shellcheck pass over inline
         # run: blocks: it reports info-level notes (SC2086) that the existing
         # workflows carry. The scripts are checked above at warning level.
+        # Planned follow-up: fix those info notes, then drop -shellcheck=.
         run: /tmp/bin/actionlint -color -shellcheck=
 
       - name: render-index.py tests
