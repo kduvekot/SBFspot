@@ -37,9 +37,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Check out this branch (for the scripts)
+      - name: Check out this branch (for the scripts; full history for the guards)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Mode
@@ -74,6 +75,19 @@ jobs:
               || { echo "::error::$want is not success in run $RUN_ID" >&2; exit 1; }
           done
           echo "all six build and verify jobs are success"
+
+      - name: Refuse if the package inputs changed since the source build run
+        env:
+          RUN_SHA: ${{ steps.source.outputs.run_sha }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          PATHS="debian/** .github/workflows/build-deb.yml .github/scripts/build-deb.sh .github/scripts/verify-deb.sh .github/scripts/make-raspbian-rootfs.sh"
+          if git diff --quiet "$RUN_SHA" HEAD -- $PATHS; then
+            echo "package inputs unchanged since build run $RUN_ID ($RUN_SHA)"
+          else
+            echo "::error::package inputs changed since build run $RUN_ID; build first" >&2
+            exit 1
+          fi
 
       - name: Download the verified artifacts
         env:
@@ -125,6 +139,39 @@ jobs:
           ssh-keygen -lf "$RUNNER_TEMP/gh_pages_deploy_key"
           sh .github/scripts/ssh-pin.sh "$RUNNER_TEMP/known_hosts"
 
+      - name: "Check the release before any push (real publish only)"
+        id: relcheck
+        if: ${{ steps.mode.outputs.real == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          # The version comes from the first line of debian/changelog.
+          VERSION=$(head -1 debian/changelog | sed -n 's/^sbfspot (\([^)]*\)).*/\1/p')
+          [ -n "$VERSION" ] || { echo "::error::no version in debian/changelog" >&2; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/debian/$VERSION" >/dev/null 2>&1; then
+            echo "no release debian/$VERSION yet: it will be created"
+            echo "release_exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The release exists: its .debs must be identical to the ones being published.
+          rm -rf release-assets && mkdir release-assets
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/debian/$VERSION" \
+            --jq '.assets[] | select(.name|endswith(".deb")) | [.name, .url] | @tsv' > release-assets.tsv
+          while IFS="$(printf '\t')" read -r name url; do
+            gh api -H 'Accept: application/octet-stream' "$url" > "release-assets/$name"
+          done < release-assets.tsv
+          for a in amd64 arm64 armhf; do
+            f="sbfspot_${VERSION}_$a.deb"
+            [ -f "release-assets/$f" ] || { echo "::error::release debian/$VERSION has no $f; refusing" >&2; exit 1; }
+            want=$(sha256sum "artifacts/$a/$f" | cut -d' ' -f1)
+            have=$(sha256sum "release-assets/$f" | cut -d' ' -f1)
+            [ "$want" = "$have" ] || { echo "::error::release asset $f differs from the build ($have vs $want); refusing" >&2; exit 1; }
+            echo "identical: $f $have"
+          done
+          echo "release_exists=true" >> "$GITHUB_OUTPUT"
+
       - name: "Publish gh-pages (dry run: git push --dry-run only)"
         env:
           REPO: ${{ github.repository }}
@@ -134,25 +181,27 @@ jobs:
           if [ "${{ steps.mode.outputs.real }}" = "true" ]; then mode=real; fi
           sh .github/scripts/publish-gh-pages.sh "$mode" "$RUNNER_TEMP/apt-tree" docs/gh-pages-README.md "${{ inputs.run_id }}" "$RUNNER_TEMP/publish"
 
-      - name: "Create the release with the .debs (real publish only)"
+      - name: "Create the release with the .debs (real publish only; skipped if identical)"
         if: ${{ steps.mode.outputs.real == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
           RUN_SHA: ${{ steps.source.outputs.run_sha }}
+          VERSION: ${{ steps.relcheck.outputs.version }}
+          RELEASE_EXISTS: ${{ steps.relcheck.outputs.release_exists }}
         run: |
-          # The tag comes from the first line of debian/changelog: "sbfspot (3.9.12-1) trixie; ...".
-          VERSION=$(head -1 debian/changelog | sed -n 's/^sbfspot (\([^)]*\)).*/\1/p')
-          [ -n "$VERSION" ] || { echo "::error::no version in debian/changelog" >&2; exit 1; }
-          echo "release tag: debian/$VERSION"
+          if [ "$RELEASE_EXISTS" = "true" ]; then
+            echo "release debian/$VERSION exists with identical assets; nothing to create"
+            exit 0
+          fi
           gh release create "debian/$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$RUN_SHA" \
-            --title "SBFspot 3.9.12-1 (apt packages)" \
+            --title "SBFspot $VERSION (apt packages)" \
             --notes "Built by build-deb run $RUN_ID from commit $RUN_SHA. apt repository: https://kduvekot.github.io/SBFspot/ (see README there)." \
-            artifacts/amd64/sbfspot_3.9.12-1_amd64.deb \
-            artifacts/arm64/sbfspot_3.9.12-1_arm64.deb \
-            artifacts/armhf/sbfspot_3.9.12-1_armhf.deb
+            artifacts/amd64/sbfspot_${VERSION}_amd64.deb \
+            artifacts/arm64/sbfspot_${VERSION}_arm64.deb \
+            artifacts/armhf/sbfspot_${VERSION}_armhf.deb
 
       - name: Delete the deploy key and known_hosts
         if: always()
