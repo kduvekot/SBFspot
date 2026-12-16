@@ -1,7 +1,7 @@
 # Builds the sbfspot .deb for amd64 and arm64 from the pinned upstream tag
 # V3.9.12 plus debian/ of this branch. Artifacts only: no release, no Pages,
 # no secrets. The build itself is .github/scripts/build-deb.sh, run inside a
-# debian:trixie container.
+# Debian trixie chroot that make-rootfs.sh builds with debootstrap (no Docker).
 name: build-deb
 
 # Package inputs: a run is needed only when one of these changes (see also the

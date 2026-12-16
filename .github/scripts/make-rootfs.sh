@@ -45,7 +45,6 @@ debian)
     # the stable release key. Each must appear in the keyring.
     PINNED_FPRS="04B54C3CDCA79751B16BC6B5225629DF75B188BD B8E5F13176D2A7A75220028078DBA3BC47EF2265 41587F7DB8C774BCCF131416762F67A0B2C39DE4"
     KEYRINGS="debian-archive-trixie-automatic.gpg debian-archive-trixie-stable.gpg"
-    CHECK_FLAVOUR=debian
     ;;
 raspbian)
     [ "$ARCH" = armhf ] || fail "raspbian: arch must be armhf"
@@ -54,7 +53,6 @@ raspbian)
     KEYRING_DEB_SHA256=""
     PINNED_FPRS="A0DA38D0D76E8B5D638872819165938D90FDDD2E"
     KEYRINGS="raspbian-archive-keyring.gpg"
-    CHECK_FLAVOUR=raspbian
     ;;
 *)
     fail "usage: make-rootfs.sh debian|raspbian <arch> <rootfs-dir>"
