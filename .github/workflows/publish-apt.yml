@@ -81,7 +81,7 @@ jobs:
           RUN_SHA: ${{ steps.source.outputs.run_sha }}
           RUN_ID: ${{ inputs.run_id }}
         run: |
-          PATHS="debian/** .github/workflows/build-deb.yml .github/scripts/build-deb.sh .github/scripts/verify-deb.sh .github/scripts/make-raspbian-rootfs.sh"
+          PATHS="debian/** .github/workflows/build-deb.yml .github/scripts/build-deb.sh .github/scripts/verify-deb.sh .github/scripts/make-rootfs.sh"
           if git diff --quiet "$RUN_SHA" HEAD -- $PATHS; then
             echo "package inputs unchanged since build run $RUN_ID ($RUN_SHA)"
           else

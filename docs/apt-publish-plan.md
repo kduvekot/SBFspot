@@ -64,3 +64,11 @@ Rules for every run (implemented):
 2. Done: the signing key owner is Kees (generated on his computer, see above).
 3. Whether a tag triggers a release by default, or only with a per-release go.
 4. The Pages URL: `https://kduvekot.github.io/SBFspot/` is an assumption, to be confirmed when Pages is enabled.
+
+## Build environment (no Docker)
+
+- amd64 and arm64 are built in a trixie rootfs made with debootstrap from deb.debian.org on the native runner (ubuntu-24.04 and ubuntu-24.04-arm). armhf uses a Raspbian trixie rootfs under qemu-arm-static. Both come from `.github/scripts/make-rootfs.sh`.
+- Keys: the archive's own debian-archive-keyring package (2025.1, sha256 pinned) and the trixie signing keys pinned by fingerprint: 04B54C3CDCA79751B16BC6B5225629DF75B188BD (automatic, primary), B8E5F13176D2A7A75220028078DBA3BC47EF2265 (automatic, signing subkey), 41587F7DB8C774BCCF131416762F67A0B2C39DE4 (stable). Release.gpg must have a good signature from one of them.
+- Why: Docker Hub refused anonymous pulls (`toomanyrequests`, run 49898543107).
+- Fallback, documented, not in use: `public.ecr.aws/docker/library/debian:trixie`, pinned by digest (amd64 sha256:1c2fd3096624441883bc13fd646c376664b3ee8a990fde0f6246e567349512e9, arm64 sha256:5f7804931eafcc35b5b18ed000c1858c88a5773ff78e1316e6bb6d10d0615fa0), read 2026-12-16. A digest change is a deliberate edit.
+
