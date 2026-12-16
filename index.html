@@ -2,10 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SBFspot Debian packages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBFspot Debian packages (unofficial)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:48em;margin:2em auto;padding:0 1em;line-height:1.5}code,pre{font-family:ui-monospace,monospace}pre{background:#f4f4f4;padding:.6em;overflow-x:auto}</style>
 </head>
 <body>
-<h1>SBFspot Debian packages</h1>
-<p>Unofficial Debian packages of SBFspot, made by Kees Duvekot. SBFspot is licensed under CC BY-NC-SA 3.0 (non-commercial use only). Repository coming soon. Source and build: <a href="https://github.com/kduvekot/SBFspot">github.com/kduvekot/SBFspot</a>.</p>
+<h1>SBFspot Debian packages (unofficial)</h1>
+<p>Unofficial Debian packages of <a href="https://github.com/SBFspot/SBFspot">SBFspot</a> V3.9.12 (SQLite build), built by the GitHub Actions workflows of <a href="https://github.com/kduvekot/SBFspot">kduvekot/SBFspot</a>. SBFspot is licensed under CC BY-NC-SA 3.0 (non-commercial use only). The packages are not DFSG-free and are not part of Debian.</p>
+<h2>Signing key</h2>
+<p>Packages and indexes are signed with the repository key:</p>
+<ul><li>Fingerprint: <code>A222 50E4 7B21 4006 F8C6  D0D9 8762 A3DD 4617 30BC</code></li><li>Type: RSA 4096, created 2026-12-16, <strong>expires 2030-12-31</strong></li><li>File: <code>sbfspot-archive-keyring.asc</code> in this repository</li></ul>
+<h2>Install (trixie: Debian 13, Raspberry Pi OS trixie)</h2>
+<ol><li>Install the key: <pre><code>sudo install -m 0644 sbfspot-archive-keyring.asc /usr/share/keyrings/sbfspot-archive-keyring.asc</code></pre> Check the fingerprint before you trust it: <code>gpg --show-keys /usr/share/keyrings/sbfspot-archive-keyring.asc</code> must show <code>A22250E47B214006F8C6D0D98762A3DD461730BC</code>.</li><li>Add the source, <code>/etc/apt/sources.list.d/sbfspot.sources</code>: <pre><code>Types: deb
+URIs: https://kduvekot.github.io/SBFspot/
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/sbfspot-archive-keyring.asc</code></pre> apt picks the package for your own architecture (amd64, arm64 or armhf).</li><li>Install: <pre><code>sudo apt-get update
+sudo apt-get install sbfspot</code></pre></li></ol>
+<p>Optional, to keep these packages from replacing packages of the same name from Debian, in <code>/etc/apt/preferences.d/sbfspot.pref</code>:</p>
+<pre><code>Package: *
+Pin: origin kduvekot.github.io
+Pin-Priority: 100</code></pre>
+<h2>After install</h2>
+<ul><li>The binary is <code>/usr/bin/SBFspot</code>. Configuration: one file per inverter in <code>/etc/sbfspot/inverters.d/</code> (see <code>sbfspot-run(8)</code>). Data: <code>/var/lib/sbfspot</code>.</li><li>Timers: spot data every 5 minutes, daily archive. Enable a time wait service on a Raspberry Pi (see <code>/usr/share/doc/sbfspot/README.Debian</code>, &quot;Clock on a Raspberry Pi&quot;).</li></ul>
+<h2>Release and links</h2>
+<ul><li>Release with the three packages (amd64, arm64, armhf): https://github.com/kduvekot/SBFspot/releases/tag/debian/3.9.12-1</li><li>Issues and feature requests: https://github.com/kduvekot/SBFspot/issues</li><li>Source and build workflows: https://github.com/kduvekot/SBFspot</li></ul>
+<p>The packages are built from upstream tag V3.9.12, unchanged, for Raspberry Pi 1 and Zero (armhf, ARMv6 with VFPv2), and for arm64 and amd64.</p>
+<p><small>Generated from README.md on each publish.</small></p>
 </body>
 </html>

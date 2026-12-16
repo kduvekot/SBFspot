@@ -2,7 +2,7 @@ Origin: sbfspot (unofficial)
 Label: sbfspot
 Suite: trixie
 Codename: trixie
-Date: Wed, 16 Dec 2026 17:42:31 UTC
+Date: Wed, 16 Dec 2026 23:37:27 UTC
 Architectures: amd64 arm64 armhf
 Components: main
 Description: Unofficial SBFspot packages (CC BY-NC-SA 3.0, not DFSG-free)

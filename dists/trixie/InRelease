@@ -5,7 +5,7 @@ Origin: sbfspot (unofficial)
 Label: sbfspot
 Suite: trixie
 Codename: trixie
-Date: Wed, 16 Dec 2026 17:42:31 UTC
+Date: Wed, 16 Dec 2026 23:37:27 UTC
 Architectures: amd64 arm64 armhf
 Components: main
 Description: Unofficial SBFspot packages (CC BY-NC-SA 3.0, not DFSG-free)
@@ -50,17 +50,17 @@ SHA256:
  f76ba6792f77e533b8636bb8fa65e863b90cc62b96a54c9fd5ceca8bf422da01 171 main/source/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEoiJQ5HshQAb4xtDZh2Kj3UYXMLwFAmsizYcACgkQh2Kj3UYX
-MLzZ2Q/+KA9ZHjpnoHBQReVuyOO1Ck+DkaVh9fbSZrEubp0OFI0L/BHr7DxsXAXs
-WB+sB2TQhB7D3TE81+00KX01ILLtrLXdni+vUJ5+s1ZPlKF31GUGysyQ9SSr6OnE
-O5fqv2EEKVQ+WbyweykwK6ikoVUUPCDz8kyJAMlU+fN4GICMNvoZMUDPv2agwSLR
-qhCcG9zoYcOAbO+5uagGSykG1hBxCJ/xo6n4HNvqVXK5wLedfnSdg+nTyyuaNgtw
-TblCyMasIK1a7D0Q8v3FPEsNmaF3ZvTRZydWTS5h1ksCOGOpnoRTqeEo/FqGm4+g
-5aa4wgn30Fl7+AzOUJ8DwmmriVSEkwwFwFWUyRjGUIHF7BtNOUcxQvonRGxelLWY
-7khT8Z7WcWT8A6cHbddRGHJtvx2E8I/eXIeyJNCzzLu1/axEaNFRfqth42+SWUtk
-1AFuM9Kmv6bmPoFzmhMEbnU+9lgTLqTYUt2EoabSZvep7/CBy6N+Scwr4CMHPypd
-aqZU3QawmuTUDy+nWrodgw4TIkhKETi45FO3ngNI2a8e+tfY/Doc9XO0+lZO03oN
-iCEh20tdn79K1f2+BmxdmchJ9itWj4t+JVs9GVutVnqTycAYRtSgZ4NKaQAehuWG
-N/wZaQAT1IFSlLR4OFlkJtMBwi4GF0m5RQxJsXfU4bKY5PRfqMs=
-=W7RC
+iQIzBAEBCgAdFiEEoiJQ5HshQAb4xtDZh2Kj3UYXMLwFAmsjILgACgkQh2Kj3UYX
+MLw17g/+JiDVzksCrnm90uisqQlDP5k2ltplJyYBYT6mUfov42vEnqER+PRbWF/O
+v6CWfC2aErGmOIpBgkKV+y6lA5pr/JY5YZyVwms0m7qqopw7fxsSvXel3eptJ0+d
+cplEIFV6elBpqBLcpW0xZaL2W08OOwdY6F+0z0pmgALibPE5xwmE5Z4zD1tr/Ja8
+ILL6qJruzxo5kCpjeiJ7QAk9WZ4cRC9gaWmULMfy6i6onNqpUdFuhUvzwzNk7oqO
+Ug7dDeNNifNqlCfAqa2y61l1CfYTrpPtX7ydEgKB6qiWJjaixYjEPB+9JmsElySB
+98nPDznPHeNr9XR7/Nz8q4Tu+16ocUxX6M/pmFggHG2IBAMAPueVNh2XlQV8KZ1S
+eki65Bx5uMlJcSuiz5d4cEqEdGkd9MxFnMvfQqPGJitKWifqQ+46INxDbw++7QI6
+3PeMHhc2gEP+H+PZ9gkjxq8wQWxqt+KJXgeYK9K8UUEN+QTkSsfBLMjLq43Ehcd1
+f3yXno3mi8IfOSM4iLwjx3A2Fus8sWBEJjngXHNdIqIjs5uVIaKRqKNOlh6Qozfq
+kDuD2pgufD0bEQj47MDdUaj49+lLEPCqa0glCCvcrfkAZxuuW6OWuC58K4GCRWFM
+orWNOvzJeoiD49h6nZUYnCbXUNYd+oNCYEhBLdXcMyGal4tEHPA=
+=ZL3m
 -----END PGP SIGNATURE-----
