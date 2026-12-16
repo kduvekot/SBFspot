@@ -14,7 +14,7 @@ on:
       - ".github/workflows/build-deb.yml"
       - ".github/scripts/build-deb.sh"
       - ".github/scripts/verify-deb.sh"
-      - ".github/scripts/make-raspbian-rootfs.sh"
+      - ".github/scripts/make-rootfs.sh"
   pull_request:
     branches: [debian/latest]
     paths:
@@ -22,7 +22,7 @@ on:
       - ".github/workflows/build-deb.yml"
       - ".github/scripts/build-deb.sh"
       - ".github/scripts/verify-deb.sh"
-      - ".github/scripts/make-raspbian-rootfs.sh"
+      - ".github/scripts/make-rootfs.sh"
   workflow_dispatch:
 
 # One run per branch or pull request: a newer push cancels the older run.
@@ -75,14 +75,31 @@ jobs:
           cp -a debian work/
           sha256sum work/sbfspot_3.9.12.orig.tar.gz
 
-      - name: Build in debian:trixie (two builds, compared; lintian)
+      - name: Install debootstrap
         run: |
-          docker run --rm \
-            -v "$PWD/work:/ci/work" \
-            -v "$PWD/out:/ci/out" \
-            -v "$PWD/.github/scripts:/ci/scripts:ro" \
-            debian:trixie \
-            sh /ci/scripts/build-deb.sh /ci/work /ci/out
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends debootstrap curl
+
+      - name: Create the trixie rootfs (debootstrap; pinned archive keys)
+        run: sudo sh .github/scripts/make-rootfs.sh debian "${{ matrix.arch }}" "$RUNNER_TEMP/rootfs"
+
+      - name: Build in the trixie rootfs (two builds, compared; lintian)
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo mkdir -p "$RF/ci/out" "$RF/ci/scripts"
+          sudo cp -a work "$RF/ci/"
+          sudo cp .github/scripts/build-deb.sh "$RF/ci/scripts/"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          sudo cp /etc/resolv.conf "$RF/etc/resolv.conf"
+          sudo chroot "$RF" sh /ci/scripts/build-deb.sh /ci/work /ci/out
+          sudo cp -a "$RF/ci/out/." out/
+
+      - name: Unmount the rootfs
+        if: always()
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -116,13 +133,30 @@ jobs:
           name: sbfspot-${{ matrix.arch }}
           path: artifacts
 
-      - name: Install into a clean debian:trixie container and verify
+      - name: Install debootstrap
         run: |
-          docker run --rm \
-            -v "$PWD/artifacts:/ci/artifacts:ro" \
-            -v "$PWD/.github/scripts:/ci/scripts:ro" \
-            debian:trixie \
-            sh /ci/scripts/verify-deb.sh "/ci/artifacts/sbfspot_3.9.12-1_${{ matrix.arch }}.deb"
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends debootstrap curl
+
+      - name: Create a clean trixie rootfs (debootstrap; pinned archive keys)
+        run: sudo sh .github/scripts/make-rootfs.sh debian "${{ matrix.arch }}" "$RUNNER_TEMP/rootfs"
+
+      - name: Install into the clean rootfs and verify
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo mkdir -p "$RF/ci/artifacts" "$RF/ci/scripts"
+          sudo cp "artifacts/sbfspot_3.9.12-1_${{ matrix.arch }}.deb" "$RF/ci/artifacts/"
+          sudo cp .github/scripts/verify-deb.sh "$RF/ci/scripts/"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          sudo cp /etc/resolv.conf "$RF/etc/resolv.conf"
+          sudo chroot "$RF" sh /ci/scripts/verify-deb.sh "/ci/artifacts/sbfspot_3.9.12-1_${{ matrix.arch }}.deb"
+
+      - name: Unmount the rootfs
+        if: always()
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
 
   # armhf (ARMv6 + VFPv2, Raspberry Pi 1 / Zero and 32-bit Raspberry Pi OS):
   # a Raspbian trixie armhf rootfs made with debootstrap, run under
@@ -160,7 +194,7 @@ jobs:
           sudo apt-get install -y qemu-user-static debootstrap binfmt-support curl
 
       - name: Create the Raspbian trixie armhf rootfs (pinned key)
-        run: sudo sh .github/scripts/make-raspbian-rootfs.sh "$RUNNER_TEMP/rootfs"
+        run: sudo sh .github/scripts/make-rootfs.sh raspbian armhf "$RUNNER_TEMP/rootfs"
 
       - name: Build in the rootfs (two builds, compared; lintian)
         run: |
@@ -211,7 +245,7 @@ jobs:
           sudo apt-get install -y qemu-user-static debootstrap binfmt-support curl
 
       - name: Create a fresh Raspbian trixie armhf rootfs (pinned key)
-        run: sudo sh .github/scripts/make-raspbian-rootfs.sh "$RUNNER_TEMP/rootfs"
+        run: sudo sh .github/scripts/make-rootfs.sh raspbian armhf "$RUNNER_TEMP/rootfs"
 
       - name: Install the .deb into the clean rootfs and verify
         run: |
