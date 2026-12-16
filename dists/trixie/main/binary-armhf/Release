@@ -1,0 +1,6 @@
+Archive: trixie
+Component: main
+Origin: sbfspot (unofficial)
+Label: sbfspot
+Architecture: armhf
+Description: Unofficial SBFspot packages (CC BY-NC-SA 3.0, not DFSG-free)

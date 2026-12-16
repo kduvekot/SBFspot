@@ -1,0 +1,66 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: sbfspot (unofficial)
+Label: sbfspot
+Suite: trixie
+Codename: trixie
+Date: Wed, 16 Dec 2026 17:42:31 UTC
+Architectures: amd64 arm64 armhf
+Components: main
+Description: Unofficial SBFspot packages (CC BY-NC-SA 3.0, not DFSG-free)
+MD5Sum:
+ c540ad5d51f1cfa197222300fdbb2482 1404 main/binary-amd64/Packages
+ 59ed6944e1ef1ff3f0949b6164becd2a 849 main/binary-amd64/Packages.gz
+ 8d27df51a2046540a49e8ed62f4591a7 170 main/binary-amd64/Release
+ 57eb71429391a2cd4be72eb03c092016 1404 main/binary-arm64/Packages
+ 2025945c98091c63631c5fe7f599ef23 848 main/binary-arm64/Packages.gz
+ d0fbda93794ffb5559dc6e499b16b430 170 main/binary-arm64/Release
+ 576c8bcea95bf30b591317bf8521cc5d 1404 main/binary-armhf/Packages
+ 809e88e8fe723b35e680b7dd1eb0eb86 850 main/binary-armhf/Packages.gz
+ cda0dde3a118a3b7b91bf823a9de5a68 170 main/binary-armhf/Release
+ eafba1742401f4155897c3b42171dfcc 1397 main/source/Sources
+ 72151f63ccb3fcf39b7f2256ff7df2b8 731 main/source/Sources.gz
+ e5933525c88dcbbe4f3d49ba2ee49180 171 main/source/Release
+SHA1:
+ 94ce33605fda59b403ba8953d7ad89f391cb128c 1404 main/binary-amd64/Packages
+ fe100f238b02b79e17237a23e825eeb96c0948d6 849 main/binary-amd64/Packages.gz
+ 68e9136a2e97b0bbb83f7664395f027e4ee32d1b 170 main/binary-amd64/Release
+ 9b111285748de396a207fa7fd70ffa51358a4879 1404 main/binary-arm64/Packages
+ 468f5a319e778a84d7ab84a7f3184b3ab2837a22 848 main/binary-arm64/Packages.gz
+ 28f161eff02ab5d18113b05825665432d4b50c4e 170 main/binary-arm64/Release
+ 26d5e505a598d55bfdbba449701819f0d7a58f39 1404 main/binary-armhf/Packages
+ a84ede712bb4aff103f3c1ab000f4af2169e6fd8 850 main/binary-armhf/Packages.gz
+ b7258f3134f03e20e3102b515c72d2e378da6756 170 main/binary-armhf/Release
+ fa12f133a26d3183623a8f5510e9925d94ecf4cc 1397 main/source/Sources
+ 46b5ce0c2c037835af2da2ec07c0c4a72bf4c8ff 731 main/source/Sources.gz
+ acd77a1bcfb3fb56c626a26b8cb34c50b3839783 171 main/source/Release
+SHA256:
+ 1247b80963acab83cb5be9e133356f20cf32a4c50199d1ea8f2f2c14b0d93e33 1404 main/binary-amd64/Packages
+ c8cab8dbb3430f63e40c9753503f1f7b89c10b280e56208982ad2c6533d1149d 849 main/binary-amd64/Packages.gz
+ b8205e080cf267309d145e280c4e7abe114f383a75d5d19af114a92e2eb5c097 170 main/binary-amd64/Release
+ 5ce4c3ce37207065951e24957f42ca004d6acfd431f743b8974ada8abb87961a 1404 main/binary-arm64/Packages
+ a10e5eb94a515fb4d282762bc185be646796329854b76c1eb5451c95dbb48197 848 main/binary-arm64/Packages.gz
+ 7527571239d4392a5f3ee42c598d30db15a61616037b481b3c67360661a11451 170 main/binary-arm64/Release
+ 3d25e93aeb9ea62f30c110f864f0ec24a0e38750efaeee571f157faf33a4b6af 1404 main/binary-armhf/Packages
+ c9a3683e269595bef974b1509ba6ac269ef2baaa81b055782f14f2b6fb771085 850 main/binary-armhf/Packages.gz
+ 2c231ae402d134da15159cef79d807e44163716708b8821f1471268eb7fa2832 170 main/binary-armhf/Release
+ 963f5b357660493fc338cdfb5b85f10853ea51702e5b5a69dfca923edc3925af 1397 main/source/Sources
+ 2b295396027f15903fc9afa6d6497d5d81cc7405d93b652aa69924ada45e8827 731 main/source/Sources.gz
+ f76ba6792f77e533b8636bb8fa65e863b90cc62b96a54c9fd5ceca8bf422da01 171 main/source/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEoiJQ5HshQAb4xtDZh2Kj3UYXMLwFAmsizYcACgkQh2Kj3UYX
+MLzZ2Q/+KA9ZHjpnoHBQReVuyOO1Ck+DkaVh9fbSZrEubp0OFI0L/BHr7DxsXAXs
+WB+sB2TQhB7D3TE81+00KX01ILLtrLXdni+vUJ5+s1ZPlKF31GUGysyQ9SSr6OnE
+O5fqv2EEKVQ+WbyweykwK6ikoVUUPCDz8kyJAMlU+fN4GICMNvoZMUDPv2agwSLR
+qhCcG9zoYcOAbO+5uagGSykG1hBxCJ/xo6n4HNvqVXK5wLedfnSdg+nTyyuaNgtw
+TblCyMasIK1a7D0Q8v3FPEsNmaF3ZvTRZydWTS5h1ksCOGOpnoRTqeEo/FqGm4+g
+5aa4wgn30Fl7+AzOUJ8DwmmriVSEkwwFwFWUyRjGUIHF7BtNOUcxQvonRGxelLWY
+7khT8Z7WcWT8A6cHbddRGHJtvx2E8I/eXIeyJNCzzLu1/axEaNFRfqth42+SWUtk
+1AFuM9Kmv6bmPoFzmhMEbnU+9lgTLqTYUt2EoabSZvep7/CBy6N+Scwr4CMHPypd
+aqZU3QawmuTUDy+nWrodgw4TIkhKETi45FO3ngNI2a8e+tfY/Doc9XO0+lZO03oN
+iCEh20tdn79K1f2+BmxdmchJ9itWj4t+JVs9GVutVnqTycAYRtSgZ4NKaQAehuWG
+N/wZaQAT1IFSlLR4OFlkJtMBwi4GF0m5RQxJsXfU4bKY5PRfqMs=
+=W7RC
+-----END PGP SIGNATURE-----
