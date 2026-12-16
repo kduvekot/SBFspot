@@ -28,8 +28,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+      - name: shellcheck is preinstalled on the runner image
+        run: |
+          command -v shellcheck || { echo "::error::shellcheck missing from runner image" >&2; exit 1; }
+          shellcheck --version
 
       - name: shellcheck (warnings and errors fail; info is shown)
         run: shellcheck -x -S warning .github/scripts/*.sh
