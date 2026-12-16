@@ -25,6 +25,8 @@ case "$MODE" in dry|real) ;; *) echo "::error::mode must be dry or real" >&2; ex
 [ -d "$TREE/dists" ] && [ -d "$TREE/pool" ] || { echo "::error::tree $TREE has no dists/ or pool/" >&2; exit 1; }
 [ -f "$TREE/sbfspot-archive-keyring.asc" ] || { echo "::error::tree has no public key" >&2; exit 1; }
 [ -f "$README_SRC" ] || { echo "::error::no README source $README_SRC" >&2; exit 1; }
+# Resolve the README path now: the script changes directory before it copies it.
+README_SRC=$(cd "$(dirname "$README_SRC")" && pwd)/$(basename "$README_SRC")
 
 rm -rf "$WORK/gh-pages"
 git clone -q --depth 1 --branch gh-pages "git@github.com:$REPO.git" "$WORK/gh-pages"
