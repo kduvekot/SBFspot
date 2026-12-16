@@ -4,11 +4,25 @@
 # debian:trixie container.
 name: build-deb
 
+# Package inputs: a run is needed only when one of these changes (see also the
+# publish guard in publish-apt.yml, which compares the same paths).
 on:
   push:
     branches: [claude/debian-packaging, debian/latest]
+    paths:
+      - "debian/**"
+      - ".github/workflows/build-deb.yml"
+      - ".github/scripts/build-deb.sh"
+      - ".github/scripts/verify-deb.sh"
+      - ".github/scripts/make-raspbian-rootfs.sh"
   pull_request:
     branches: [debian/latest]
+    paths:
+      - "debian/**"
+      - ".github/workflows/build-deb.yml"
+      - ".github/scripts/build-deb.sh"
+      - ".github/scripts/verify-deb.sh"
+      - ".github/scripts/make-raspbian-rootfs.sh"
   workflow_dispatch:
 
 # One run per branch or pull request: a newer push cancels the older run.
@@ -215,3 +229,42 @@ jobs:
         run: |
           RF="$RUNNER_TEMP/rootfs"
           sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
+
+  version-check:
+    # Pull requests only: package inputs changed since the last published release,
+    # but debian/changelog still has the same version -> raise the version.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the pull request (full history for the tag)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare with the last released version
+        run: |
+          set -eu
+          PATHS="debian/** .github/workflows/build-deb.yml .github/scripts/build-deb.sh .github/scripts/verify-deb.sh .github/scripts/make-raspbian-rootfs.sh"
+          last=$(git ls-remote --tags origin 'refs/tags/debian/*' | awk '{print $2}' \
+                 | sed 's#refs/tags/debian/##; s#\^{}##' | sort -uV | tail -1)
+          if [ -z "$last" ]; then
+            echo "no debian/<version> release yet; nothing to compare"
+            exit 0
+          fi
+          git fetch -q --depth=1 origin "refs/tags/debian/$last:refs/tags/debian/$last"
+          tag_commit=$(git rev-parse "refs/tags/debian/$last^{commit}")
+          head_version=$(head -1 debian/changelog | sed -n 's/^sbfspot (\([^)]*\)).*/\1/p')
+          echo "last release: debian/$last at $tag_commit; changelog version: $head_version"
+          if git diff --quiet "$tag_commit" HEAD -- $PATHS; then
+            echo "package inputs unchanged since the last release"
+          elif [ "$head_version" = "$last" ]; then
+            echo "::error::package inputs changed since release debian/$last, but debian/changelog still says $last: raise the version (dch -i)" >&2
+            exit 1
+          else
+            echo "package inputs changed and the version is raised ($head_version)"
+          fi
+
