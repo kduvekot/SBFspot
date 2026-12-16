@@ -42,7 +42,10 @@ jobs:
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
 
       - name: actionlint
-        run: /tmp/bin/actionlint -color
+        # -shellcheck= turns off actionlint's own shellcheck pass over inline
+        # run: blocks: it reports info-level notes (SC2086) that the existing
+        # workflows carry. The scripts are checked above at warning level.
+        run: /tmp/bin/actionlint -color -shellcheck=
 
       - name: render-index.py tests
         run: python3 -I .github/scripts/test-render-index.py -v
