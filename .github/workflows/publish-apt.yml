@@ -141,7 +141,11 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
           RUN_SHA: ${{ steps.source.outputs.run_sha }}
         run: |
-          gh release create "debian/3.9.12-1" \
+          # The tag comes from the first line of debian/changelog: "sbfspot (3.9.12-1) trixie; ...".
+          VERSION=$(head -1 debian/changelog | sed -n 's/^sbfspot (\([^)]*\)).*/\1/p')
+          [ -n "$VERSION" ] || { echo "::error::no version in debian/changelog" >&2; exit 1; }
+          echo "release tag: debian/$VERSION"
+          gh release create "debian/$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$RUN_SHA" \
             --title "SBFspot 3.9.12-1 (apt packages)" \

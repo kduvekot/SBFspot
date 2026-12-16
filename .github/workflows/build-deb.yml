@@ -6,8 +6,15 @@ name: build-deb
 
 on:
   push:
-    branches: [claude/debian-packaging]
+    branches: [claude/debian-packaging, debian/latest]
+  pull_request:
+    branches: [debian/latest]
   workflow_dispatch:
+
+# One run per branch or pull request: a newer push cancels the older run.
+concurrency:
+  group: build-deb-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
