@@ -70,6 +70,13 @@ jobs:
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends reprepro
 
+      - name: Import and check the signing key (real publish only; never runs in a dry run)
+        if: ${{ !inputs.dry_run }}
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_SIGNING_KEY_ID: ${{ secrets.APT_SIGNING_KEY_ID }}
+        run: sh .github/scripts/verify-signing.sh import keys/sbfspot-archive-keyring.asc
+
       - name: Check out the published gh-pages (read only, for the existing pool)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,6 +86,13 @@ jobs:
 
       - name: Build the apt tree from scratch (checksums, packages, unsigned)
         run: sh .github/scripts/publish-apt.sh artifacts published "$RUNNER_TEMP/apt-tree"
+
+      - name: Add the public key to the tree root
+        run: cp keys/sbfspot-archive-keyring.asc "$RUNNER_TEMP/apt-tree/sbfspot-archive-keyring.asc"
+
+      - name: Verify the signed Release files (real publish only)
+        if: ${{ !inputs.dry_run }}
+        run: sh .github/scripts/verify-signing.sh release keys/sbfspot-archive-keyring.asc "$RUNNER_TEMP/apt-tree/dists"
 
       - name: Upload the dry-run tree
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
