@@ -39,68 +39,24 @@ Status: PLAN ONLY. Nothing here is implemented or pushed. Each step needs Kees's
 - The job removes the deploy key file when it ends.
 - The fingerprints above were verified by the main session with `ssh-keyscan github.com | ssh-keygen -lf -`; all three match.
 
-## workflow_dispatch inputs (emergencies, so the branch is never opened by hand)
+## workflow_dispatch inputs (what exists today)
 
-With both rulesets active, no session and no person pushes to `gh-pages`. Every change goes through the publish workflow, which takes these inputs:
+The publish workflow `publish-apt.yml` on `debian/latest` has two inputs:
+- `run_id` (required): the build-deb run whose verified artifacts are used.
+- `dry_run` (default true): true builds, signs, verifies and checks the gh-pages push, and pushes nothing; false publishes.
 
-- `action`: one of
-  - `publish`: add the verified `.deb`s of a given build run and commit to the pool.
-  - `republish`: rebuild the indexes and signatures from the `.deb`s already in the pool.
-  - `remove`: rebuild from the pool without the given version (not yet implemented in the script), then re-sign.
-  - `resign`: re-export the indexes with the current signing key (for example after a key change).
-- `run_id` or `commit`: the build run whose verified artifacts are used (for `publish`).
-- `version`: the package version (for `remove`).
+There is no `action` input yet. The emergency actions are planned for the next PR, not implemented:
+- publishing an already-published run again is idempotent: the tree is rebuilt from the published pool plus the same verified artifacts, and the release is checked (identical assets: nothing created; any difference: refused). This replaces the earlier "republish" idea.
+- `remove` (planned, next PR): rebuild the tree from the pool without the given version, then re-sign.
+- `resign` (planned, next PR): re-export the indexes with the current signing key, for example after a key change.
 
-Rules for every run:
-- Each run writes a summary to `$GITHUB_STEP_SUMMARY`: what changed, and the sha256 of the `Release`, `InRelease` and `Packages` files before and after.
-- `publish` and `remove` refuse to run unless all verify jobs of the source run are `success`.
-- The deploy key is the only way the workflow pushes to `gh-pages`.
-
-These inputs are documented for maintainers in the README on `gh-pages` (maintainer section).
-
-## Signing key
-
-- Kees generates the key himself, on his own computer: RSA 4096, valid 5 years, no passphrase.
-- Secret `APT_SIGNING_KEY`: the armored private key, set by Kees. Never stored in the repository.
-- Secret `APT_SIGNING_KEY_ID`: the key id, set by Kees.
-- Kees sends the public key for the repository (`sbfspot-archive-keyring.asc`).
-
-## User instructions (draft, for the README on gh-pages)
-
-Put the key in place and add a deb822 source file:
-
-```
-sudo install -m 0644 sbfspot-archive-keyring.asc /usr/share/keyrings/sbfspot-archive-keyring.asc
-```
-
-`/etc/apt/sources.list.d/sbfspot.sources`:
-
-```
-Types: deb
-URIs: https://kduvekot.github.io/SBFspot/
-Suites: trixie
-Components: main
-Signed-By: /usr/share/keyrings/sbfspot-archive-keyring.asc
-```
-
-Then `sudo apt-get update && sudo apt-get install sbfspot`. apt picks the native architecture.
-
-Optional pin (separate file, `/etc/apt/preferences.d/sbfspot.pref`), to keep the packages from this repository below the distribution's own:
-
-```
-Package: *
-Pin: origin kduvekot.github.io
-Pin-Priority: 100
-```
-
-## Dry run (implemented)
-
-`.github/workflows/publish-apt.yml`, input `dry_run` (default true), input `run_id`:
-- checks that the six build and verify jobs of the run are `success`;
-- downloads the three artifacts and checks their sha256 against each `SHA256SUMS`, and the `.deb` package, version and architecture;
-- checks out `gh-pages` read-only for the existing pool, builds the reprepro tree from scratch in a temporary base directory, UNSIGNED, and uploads only `dists/` and `pool/` as `apt-tree-dry-run-<run_id>`.
-- No stored database: every publish, republish, remove and resign rebuilds the tree from the pool (Kees's decision, 2026-12-15). The database is never published.
-- A real publish (`dry_run: false`) is refused until the secrets, deploy key and Pages are set up.
+Rules for every run (implemented):
+- The six build and verify jobs of the source run must be `success`.
+- The `.deb` checksums must match the build's `SHA256SUMS`, and the package, version and architecture must be right.
+- The package inputs (debian/**, the build and verify scripts, the build workflow) must be unchanged since the source build run. Otherwise the run refuses: "build first".
+- The signing key must be the pinned fingerprint; `InRelease` and `Release.gpg` must verify against it before anything is pushed.
+- The deploy key is the only way the workflow pushes to `gh-pages`. It is written with mode 0600, `known_hosts` is pinned to GitHub's documented fingerprints, and the push is never forced.
+- A real publish with an existing release: the release is checked first; identical assets are skipped, any difference refuses.
 
 ## Open questions for Kees
 
