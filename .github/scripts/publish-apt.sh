@@ -74,7 +74,7 @@ if [ -d "$PUBLISHED/pool" ]; then
     done
     find "$PUBLISHED/pool" -type f -name '*.dsc' | sort | while read -r f; do
         case "$(basename "$f")" in
-            sbfspot_${VERSION}.dsc) continue ;;
+            "sbfspot_${VERSION}.dsc") continue ;;
         esac
         reprepro -b "$BASE" includedsc "$CODENAME" "$f"
     done

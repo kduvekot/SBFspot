@@ -1,0 +1,46 @@
+# Fast checks on every pull request that touches CI, scripts or the landing
+# page: shellcheck on the scripts, actionlint on the workflows, and the tests
+# of render-index.py. No secrets, no publishing, no artifacts.
+name: ci-checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+      - 'docs/gh-pages-README.md'
+      - 'debian/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: shellcheck, actionlint, render-index tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+
+      - name: shellcheck (warnings and errors fail; info is shown)
+        run: shellcheck -x -S warning .github/scripts/*.sh
+
+      - name: Install actionlint (pinned Go module version, checksum database)
+        env:
+          GOBIN: /tmp/bin
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+
+      - name: actionlint
+        run: /tmp/bin/actionlint -color
+
+      - name: render-index.py tests
+        run: python3 -I .github/scripts/test-render-index.py -v
