@@ -2,6 +2,11 @@
 # V3.9.12 plus debian/ of this branch. Artifacts only: no release, no Pages,
 # no secrets. The build itself is .github/scripts/build-deb.sh, run inside a
 # Debian trixie chroot that make-rootfs.sh builds with debootstrap (no Docker).
+# Compiler cache: each build job restores the newest ccache-<arch>-<g++> entry
+# and saves its own. A pull request restores caches of its own branch and of
+# the base branch (debian/latest) only, so the first debian/latest build after
+# a merge is cold. ccache-keep-warm.yml restores the newest entries weekly so
+# GitHub's 7-day eviction does not reach them.
 name: build-deb
 
 # Package inputs: a run is needed only when one of these changes (see also the
@@ -83,15 +88,38 @@ jobs:
       - name: Create the trixie rootfs (debootstrap; pinned archive keys)
         run: sudo sh .github/scripts/make-rootfs.sh debian "${{ matrix.arch }}" "$RUNNER_TEMP/rootfs"
 
+      - name: Mount the rootfs, a cache directory for ccache
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          mkdir -p "$RUNNER_TEMP/ccache"
+          sudo mkdir -p "$RF/ccache"
+          sudo mount --bind "$RUNNER_TEMP/ccache" "$RF/ccache"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          sudo cp /etc/resolv.conf "$RF/etc/resolv.conf"
+
+      - name: Install the build tools in the rootfs (their versions make the cache key)
+        id: tools
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo chroot "$RF" sh -c 'export DEBIAN_FRONTEND=noninteractive; apt-get update -q && apt-get install -y -q --no-install-recommends build-essential dpkg-dev debhelper fakeroot lintian ca-certificates ccache libboost-date-time-dev libboost-system-dev libbluetooth-dev libsqlite3-dev'
+          echo "gxx=$(sudo chroot "$RF" dpkg-query -W -f='${Version}' g++)" >> "$GITHUB_OUTPUT"
+          echo "compiler for the cache key: g++ $(sudo chroot "$RF" dpkg-query -W -f='${Version}' g++)"
+
+      - name: Restore the compiler cache (ccache; saved at the end of the job)
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ matrix.arch }}-${{ steps.tools.outputs.gxx }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-${{ matrix.arch }}-${{ steps.tools.outputs.gxx }}-
+
       - name: Build in the trixie rootfs (two builds, compared; lintian)
         run: |
           RF="$RUNNER_TEMP/rootfs"
           sudo mkdir -p "$RF/ci/out" "$RF/ci/scripts"
           sudo cp -a work "$RF/ci/"
           sudo cp .github/scripts/build-deb.sh "$RF/ci/scripts/"
-          sudo mount -t proc proc "$RF/proc"
-          sudo mount --bind /dev "$RF/dev"
-          sudo cp /etc/resolv.conf "$RF/etc/resolv.conf"
           sudo chroot "$RF" sh /ci/scripts/build-deb.sh /ci/work /ci/out
           sudo cp -a "$RF/ci/out/." out/
 
@@ -99,7 +127,7 @@ jobs:
         if: always()
         run: |
           RF="$RUNNER_TEMP/rootfs"
-          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
+          sudo umount "$RF/ccache" "$RF/dev" "$RF/proc" 2>/dev/null || true
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -196,15 +224,38 @@ jobs:
       - name: Create the Raspbian trixie armhf rootfs (pinned key)
         run: sudo sh .github/scripts/make-rootfs.sh raspbian armhf "$RUNNER_TEMP/rootfs"
 
+      - name: Mount the rootfs, a cache directory for ccache
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          mkdir -p "$RUNNER_TEMP/ccache"
+          sudo mkdir -p "$RF/ccache"
+          sudo mount --bind "$RUNNER_TEMP/ccache" "$RF/ccache"
+          sudo mount -t proc proc "$RF/proc"
+          sudo mount --bind /dev "$RF/dev"
+          sudo cp /etc/resolv.conf "$RF/etc/resolv.conf"
+
+      - name: Install the build tools in the rootfs (their versions make the cache key)
+        id: tools
+        run: |
+          RF="$RUNNER_TEMP/rootfs"
+          sudo chroot "$RF" sh -c 'export DEBIAN_FRONTEND=noninteractive; apt-get update -q && apt-get install -y -q --no-install-recommends build-essential dpkg-dev debhelper fakeroot lintian ca-certificates ccache libboost-date-time-dev libboost-system-dev libbluetooth-dev libsqlite3-dev'
+          echo "gxx=$(sudo chroot "$RF" dpkg-query -W -f='${Version}' g++)" >> "$GITHUB_OUTPUT"
+          echo "compiler for the cache key: g++ $(sudo chroot "$RF" dpkg-query -W -f='${Version}' g++)"
+
+      - name: Restore the compiler cache (ccache; saved at the end of the job)
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-armhf-${{ steps.tools.outputs.gxx }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-armhf-${{ steps.tools.outputs.gxx }}-
+
       - name: Build in the rootfs (two builds, compared; lintian)
         run: |
           RF="$RUNNER_TEMP/rootfs"
           sudo mkdir -p "$RF/ci/out"
-          sudo cp -a work "$RF/ci/" 
+          sudo cp -a work "$RF/ci/"
           sudo mkdir -p "$RF/ci/scripts" && sudo cp .github/scripts/build-deb.sh "$RF/ci/scripts/"
-          sudo mount -t proc proc "$RF/proc"
-          sudo mount --bind /dev "$RF/dev"
-          cp /etc/resolv.conf /tmp/resolv.conf && sudo cp /tmp/resolv.conf "$RF/etc/resolv.conf"
           sudo chroot "$RF" sh /ci/scripts/build-deb.sh /ci/work /ci/out
           sudo cp -a "$RF/ci/out/." out/
 
@@ -212,7 +263,7 @@ jobs:
         if: always()
         run: |
           RF="$RUNNER_TEMP/rootfs"
-          sudo umount "$RF/dev" "$RF/proc" 2>/dev/null || true
+          sudo umount "$RF/ccache" "$RF/dev" "$RF/proc" 2>/dev/null || true
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

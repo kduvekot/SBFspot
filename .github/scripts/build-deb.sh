@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the sbfspot .deb from the pinned upstream tag plus debian/ of this
-# checkout. Runs inside a debian:trixie container (see
-# .github/workflows/build-deb.yml), as root.
+# checkout. Runs inside a Debian trixie chroot (see
+# .github/workflows/build-deb.yml and make-rootfs.sh), as root.
 #
 #   build-deb.sh <workdir> <out-dir>
 #
@@ -17,9 +17,29 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q --no-install-recommends \
     build-essential dpkg-dev debhelper fakeroot lintian ca-certificates \
-    libboost-date-time-dev libboost-system-dev libbluetooth-dev libsqlite3-dev
+    libboost-date-time-dev libboost-system-dev libbluetooth-dev libsqlite3-dev \
+    ccache
 
 mkdir -p "$OUT"
+
+# Compiler cache. The workflow mounts a cache directory at /ccache (persisted
+# with actions/cache). When it is there, the compiler calls of dpkg-buildpackage
+# go through ccache. ccache returns the object file it stored, byte for byte, so
+# the packages must not change: the second build below and the bytes-check in the
+# workflow prove it. Settings:
+#   CCACHE_BASEDIR: paths under the build tree are hashed relative to it
+#   CCACHE_COMPILERCHECK=content: the compiler is identified by its contents
+#   direct mode: the included headers are part of the lookup (the default; set
+#   here so it cannot change silently)
+CCACHE=0
+if [ -d /ccache ] && command -v ccache >/dev/null 2>&1; then
+    CCACHE=1
+    export CCACHE_DIR=/ccache CCACHE_MAXSIZE=500M CCACHE_DIRECT=1
+    export CCACHE_COMPILERCHECK=content CCACHE_BASEDIR="/build/$PKG_DIR"
+    PATH="/usr/lib/ccache:$PATH"
+    export PATH
+    ccache -p | grep -E 'cache_dir|max_size|base_dir|direct_mode|compiler_check' || true
+fi
 
 # One unpack-build cycle. The build always happens in the same path
 # (/build/sbfspot-3.9.12): the debug path map in the compiler flags depends
@@ -30,7 +50,14 @@ build_once() {
     mkdir -p /build
     tar xzf "$WORK/sbfspot_3.9.12.orig.tar.gz" -C /build
     cp -a "$WORK/debian" "/build/$PKG_DIR/"
+    [ "$CCACHE" = 1 ] && ccache -z >/dev/null
+    t0=$(date +%s)
     (cd "/build/$PKG_DIR" && dpkg-buildpackage -us -uc -b -rfakeroot)
+    echo "build $n: dpkg-buildpackage took $(( $(date +%s) - t0 )) s"
+    if [ "$CCACHE" = 1 ]; then
+        echo "ccache statistics, build $n:"
+        ccache -s
+    fi
     mkdir -p "$WORK/run$n"
     mv /build/sbfspot_3.9.12-1_*.deb /build/sbfspot_3.9.12-1_*.buildinfo \
        /build/sbfspot_3.9.12-1_*.changes "$WORK/run$n/"
