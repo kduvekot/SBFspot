@@ -58,7 +58,7 @@ ARCHIVE_KEYS = {
     "raspbian": {
         "deb_url": "http://archive.raspbian.org/raspbian/pool/main/r/raspbian-archive-keyring/"
                    "raspbian-archive-keyring_20120528.4_all.deb",
-        "deb_sha256": None,  # not pinned in make-rootfs.sh (see PR #10 report)
+        "deb_sha256": "eb2bc175ecfad128ece8222b42eefabd0a2846afd14f3af04364f4a047cbc88f",
         "release": "http://archive.raspbian.org/raspbian/dists/trixie/InRelease",
         "keyrings": ["raspbian-archive-keyring.gpg"],
         "fprs": {"A0DA38D0D76E8B5D638872819165938D90FDDD2E"},
@@ -94,6 +94,8 @@ def check_makerootfs_pins(repo_root):
         for fpr in cfg["fprs"]:
             if fpr not in text:
                 problems.append(f"{name}: fingerprint {fpr} not in make-rootfs.sh")
+        if cfg["deb_sha256"] not in text:
+            problems.append(f"{name}: keyring sha256 not in make-rootfs.sh")
     if problems:
         return finding("pins-match-make-rootfs", "fail", "pins here differ from make-rootfs.sh", problems)
     return finding("pins-match-make-rootfs", "ok", "pins match make-rootfs.sh")
@@ -224,11 +226,11 @@ def verify_inrelease(inrelease_path, keyring_paths, pinned):
 def check_archive_keys(distro, cfg, workdir):
     fid = f"archive-keys-{distro}"
     deb = fetch(cfg["deb_url"])
-    if cfg["deb_sha256"]:
-        import hashlib
-        got = hashlib.sha256(deb).hexdigest()
-        if got != cfg["deb_sha256"]:
-            return finding(fid, "fail", "keyring package checksum changed", [f"got {got}"])
+    import hashlib
+    got = hashlib.sha256(deb).hexdigest()
+    if got != cfg["deb_sha256"]:
+        return finding(fid, "fail", "keyring package checksum does not match the pin",
+                       [f"got {got}, pinned {cfg['deb_sha256']}"])
     deb_path = os.path.join(workdir, f"{distro}-keyring.deb")
     with open(deb_path, "wb") as f:
         f.write(deb)
@@ -244,6 +246,36 @@ def check_archive_keys(distro, cfg, workdir):
     return finding(fid, "fail", f"{distro} trixie InRelease does not verify with the pinned keys",
                    [f"gpgv exit {rc}; primary keys seen: {', '.join(primaries) or 'none'}",
                     f"pinned: {', '.join(sorted(cfg['fprs']))}"])
+
+
+def check_raspbian_keyring_entry():
+    """The armhf index entry of the Raspbian keyring package must still carry the pinned SHA256."""
+    cfg = ARCHIVE_KEYS["raspbian"]
+    data = fetch(INDEXES["armhf"])
+    entries = []
+    stanza = {}
+    with lzma.open(io.BytesIO(data), "rt", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line:
+                if stanza.get("Package") == "raspbian-archive-keyring":
+                    entries.append(stanza)
+                stanza = {}
+            elif not line.startswith(" ") and ": " in line:
+                k, v = line.split(": ", 1)
+                stanza.setdefault(k, v)
+    fid = "raspbian-keyring-entry"
+    if not entries:
+        return finding(fid, "fail", "raspbian-archive-keyring is missing from the armhf index")
+    sums = sorted({e.get("SHA256", "") for e in entries})
+    versions = sorted({e.get("Version", "") for e in entries})
+    if sums == [cfg["deb_sha256"]]:
+        return finding(fid, "ok", "armhf index entry matches the pinned keyring checksum",
+                       [f"version {', '.join(versions)}"])
+    return finding(fid, "warn", "armhf index entry of the Raspbian keyring changed: review the pin",
+                   [f"index sha256 {', '.join(sums)}, pinned {cfg['deb_sha256']}",
+                    f"index version {', '.join(versions)}",
+                    "Update the pin in make-rootfs.sh and dependency-watch.py together, after checking the new package."])
 
 
 def check_our_key(repo_root, today):
@@ -368,6 +400,7 @@ def main():
         ("pins-match-make-rootfs", lambda: check_makerootfs_pins(args.repo_root)),
         ("upstream-release", check_upstream),
         ("our-key-expiry", lambda: check_our_key(args.repo_root, today)),
+        ("raspbian-keyring-entry", check_raspbian_keyring_entry),
         ("live-repo", lambda: check_live_repo(args.repo_root, workdir)),
     ]
     for distro in ARCHIVE_KEYS:

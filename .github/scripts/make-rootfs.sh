@@ -50,7 +50,7 @@ raspbian)
     [ "$ARCH" = armhf ] || fail "raspbian: arch must be armhf"
     MIRROR=http://archive.raspbian.org/raspbian/
     KEYRING_DEB_URL=http://archive.raspbian.org/raspbian/pool/main/r/raspbian-archive-keyring/raspbian-archive-keyring_20120528.4_all.deb
-    KEYRING_DEB_SHA256=""
+    KEYRING_DEB_SHA256=eb2bc175ecfad128ece8222b42eefabd0a2846afd14f3af04364f4a047cbc88f
     PINNED_FPRS="A0DA38D0D76E8B5D638872819165938D90FDDD2E"
     KEYRINGS="raspbian-archive-keyring.gpg"
     ;;
@@ -59,12 +59,14 @@ raspbian)
     ;;
 esac
 
-# 1. Keyring package: fetch, check its sha256 when one is pinned, unpack.
+# 1. Keyring package: fetch, check its pinned sha256, unpack.
 curl -fsSL -o "$TMP/keyring.deb" "$KEYRING_DEB_URL"
-if [ -n "$KEYRING_DEB_SHA256" ]; then
-    got=$(sha256sum "$TMP/keyring.deb" | cut -d' ' -f1)
-    [ "$got" = "$KEYRING_DEB_SHA256" ] || fail "keyring package sha256 is $got, expected $KEYRING_DEB_SHA256"
-fi
+# The checksum is required for every flavour: the keyring package is what makes
+# the rest of the chain trustworthy (the Raspbian mirror is reached over plain
+# HTTP and may redirect, so the pin is the check).
+[ -n "$KEYRING_DEB_SHA256" ] || fail "no sha256 pinned for $KEYRING_DEB_URL"
+got=$(sha256sum "$TMP/keyring.deb" | cut -d' ' -f1)
+[ "$got" = "$KEYRING_DEB_SHA256" ] || fail "keyring package sha256 is $got, expected $KEYRING_DEB_SHA256"
 dpkg-deb -x "$TMP/keyring.deb" "$TMP/keyring"
 KEYDIR="$TMP/keyring/usr/share/keyrings"
 
