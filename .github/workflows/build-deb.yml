@@ -2,6 +2,11 @@
 # V3.9.12 plus debian/ of this branch. Artifacts only: no release, no Pages,
 # no secrets. The build itself is .github/scripts/build-deb.sh, run inside a
 # Debian trixie chroot that make-rootfs.sh builds with debootstrap (no Docker).
+# Compiler cache: each build job restores the newest ccache-<arch>-<g++> entry
+# and saves its own. A pull request restores caches of its own branch and of
+# the base branch (debian/latest) only, so the first debian/latest build after
+# a merge is cold. ccache-keep-warm.yml restores the newest entries weekly so
+# GitHub's 7-day eviction does not reach them.
 name: build-deb
 
 # Package inputs: a run is needed only when one of these changes (see also the
