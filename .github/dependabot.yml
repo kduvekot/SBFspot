@@ -1,0 +1,12 @@
+# Weekly update pull requests for the pinned action SHAs in .github/workflows.
+# A pinned SHA is updated by Dependabot as a pull request, which the maintainer
+# reviews and merges.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: UTC
