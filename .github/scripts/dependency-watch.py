@@ -27,6 +27,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 
 PINNED_UPSTREAM = (3, 9, 12)
@@ -335,18 +336,20 @@ def gh_api(method, path, payload=None):
     r = subprocess.run(cmd, input=json.dumps(payload) if payload is not None else None,
                        capture_output=True, text=True)
     if r.returncode != 0:
-        raise RuntimeError(f"gh api {method} {path}: {r.stderr.strip() or r.stdout.strip()}")
+        # gh prints only the status line on stderr; the JSON error body goes to stdout.
+        raise RuntimeError(f"gh api {method} {path}: {r.stderr.strip()} {r.stdout.strip()}".strip())
     return json.loads(r.stdout) if r.stdout.strip() else None
 
 
 def sync_issues(findings, repo):
     try:
+        gh_api("GET", f"repos/{repo}/labels/{urllib.parse.quote(ISSUE_LABEL)}")
+    except RuntimeError as e:
+        if "HTTP 404" not in str(e):
+            raise
         gh_api("POST", f"repos/{repo}/labels",
                {"name": ISSUE_LABEL, "color": "0E8A16",
                 "description": "Dependency and maintenance watch"})
-    except RuntimeError as e:
-        if "already_exists" not in str(e):
-            raise
     open_issues = {}
     page = 1
     while True:
